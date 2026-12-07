@@ -66,25 +66,22 @@ test("each memory has a distinct site inside its island in both orientations", (
   }
 })
 
-test("dots spring back even when the pointer stays over them", () => {
+test("a stationary cursor maintains clearance until it moves away", () => {
   const cursor = { x: 0, y: 0 }
   for (const dt of [1 / 120, 1 / 30, 0.5]) {
-    const s = { dx: 0, dy: 0, vx: 0, vy: 0 }
-    spring(s, 150, 0, null, cursor, dt)
-    assert.equal(s.dx, 0)
-    spring(s, 20, 0, null, cursor, dt)
-    let peak = s.dx
-    let rebound = false
-    for (let i = 0; i < 240; i++) {
-      spring(s, 20, 0, cursor, { ...cursor }, dt)
-      peak = Math.max(peak, s.dx)
-      rebound ||= s.dx < 0
+    for (const x of [0, 5, 20, 70, 120, 150]) {
+      const s = { dx: 0, dy: 0, vx: 0, vy: 0 }
+      spring(s, x, 0, null, cursor, dt)
+      for (let i = 0; i < 240; i++) spring(s, x, 0, cursor, cursor, dt)
+      assert.ok(x + s.dx > 37)
+      assert.equal(s.dy, 0)
+      if (x >= 120) assert.equal(s.dx, 0)
+      else assert.ok(s.dx > 0)
+      const far = { x: -200, y: 0 }
+      spring(s, x, 0, cursor, far, dt)
+      for (let i = 0; i < 240; i++) spring(s, x, 0, far, far, dt)
+      assert.deepEqual(s, { dx: 0, dy: 0, vx: 0, vy: 0 })
     }
-    assert.ok(peak > 22 && peak < 35)
-    assert.ok(rebound)
-    assert.deepEqual(s, { dx: 0, dy: 0, vx: 0, vy: 0 })
-    spring(s, 20, 0, cursor, null, dt)
-    assert.equal(s.dx, 0)
   }
 })
 
@@ -95,4 +92,15 @@ test("a fast sweep pushes dots on opposite sides apart", () => {
     assert.equal(s.dx, 0)
     assert.ok(s.dy * y > 0)
   }
+})
+
+test("a dot clears the new cursor position after a direct crossing", () => {
+  const s = { dx: 0, dy: 0, vx: 0, vy: 0 }
+  const left = { x: -12, y: 0 }
+  const right = { x: 20, y: 0 }
+  for (let i = 0; i < 60; i++) spring(s, 0, 0, left, left, 1 / 60)
+  assert.ok(s.dx > 20)
+  spring(s, 0, 0, left, right, 1 / 60)
+  for (let i = 0; i < 60; i++) spring(s, 0, 0, right, right, 1 / 60)
+  assert.ok(s.dx < -20)
 })
