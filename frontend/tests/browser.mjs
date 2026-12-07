@@ -70,6 +70,18 @@ try {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   assert.equal(await level(), maximum)
   await assertCenter()
+  // With motion enabled, moving across a card must not pull it away from its map position.
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  const preview = focused.locator(".memory")
+  const before = await preview.boundingBox()
+  await page.mouse.move(before.x + 24, before.y + 24)
+  await preview.evaluate(async (el) => {
+    await new Promise(requestAnimationFrame)
+    await Promise.all(el.closest("button").getAnimations({ subtree: true }).map((a) => a.finished))
+  })
+  const after = await preview.boundingBox()
+  assert.ok(Math.abs(after.x - before.x) < 0.1 && Math.abs(after.y - before.y) < 0.1)
+  await page.emulateMedia({ reducedMotion: "reduce" })
   const image = page.locator('.card img[src*="study-2"]').first()
   const box = await image.locator("..").boundingBox()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

@@ -282,12 +282,10 @@ footer > * {
   border-radius: inherit;
   text-align: left;
   overflow: hidden;
-  translate: var(--offset);
   transform: scale(var(--card-scale));
   filter: blur(var(--blur));
   transition:
     transform 260ms cubic-bezier(0.2, 0.8, 0.25, 1),
-    translate 260ms ease,
     filter 220ms,
     box-shadow 220ms;
 }
@@ -716,16 +714,15 @@ aside button:hover:enabled {
       box-shadow 180ms,
       color 180ms;
   }
-  button:enabled:hover {
+  button:enabled:where(:not(.card)):hover {
     translate: var(--pull-x, 0px) var(--pull-y, -1px);
   }
-  .marker:hover,
-  .card:hover {
+  .marker:hover {
     translate: var(--pull-x, 0px) calc(var(--pull-y, 0px) - 2px);
     z-index: 1;
   }
-  button:enabled:active,
-  .dragging button:hover {
+  button:enabled:not(.card):active,
+  .dragging button:not(.card):hover {
     translate: 0 0;
     transition-duration: 80ms;
   }

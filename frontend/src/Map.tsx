@@ -51,19 +51,6 @@ export function MapView(props: Props) {
       el.style.transform = `translate3d(${m.x}px,${m.y}px,0) translate(-50%,-50%) scale(${scale})`
       if (card) {
         const emphasis = focus ? 1 : 0.47 - depth * 0.21
-        // Move only the preview, keeping the map coordinates used for focus and pan unchanged.
-        let offset = "0px 0px"
-        if (center && !focus) {
-          const x = m.x - center.x
-          const y = m.y - center.y
-          const combined = cardScale(center) + scale * emphasis
-          const gap = Math.max(Math.abs(x) / (134 * combined + 14), Math.abs(y) / (89 * combined + 14))
-          if (gap > 0 && gap < 1) {
-            const push = (1 / gap - 1) / scale
-            offset = `${x * push}px ${y * push}px`
-          }
-        }
-        el.style.setProperty("--offset", offset)
         el.style.setProperty("--card-scale", String(emphasis))
         el.style.setProperty("--blur", (focus ? 0 : depth ** 2 * 1.2) + "px")
       }
