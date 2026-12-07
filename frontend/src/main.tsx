@@ -62,6 +62,7 @@ function App({ saved }: { saved: Edits }) {
   const current = nodes.get(focused) ?? home
   const path = pathTo(current, nodes)
   const [revision, update] = useState(0)
+  const [controls, setControls] = useState(false)
   const [panel, show] = useState<Panel>(null)
   const [selected, select] = useState(root)
   const subject = nodes.get(selected) ?? current
@@ -289,7 +290,7 @@ function App({ saved }: { saved: Edits }) {
           )}
         </div>
         <div className="tools">
-          <button className="find glass" aria-label="Search" onClick={() => display("search")}>
+          <button hidden={!controls} className="find glass" aria-label="Search" onClick={() => display("search")}>
             <Search />
             <span>Search</span>
             <kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl "}K</kbd>
@@ -310,7 +311,16 @@ function App({ saved }: { saved: Edits }) {
         </div>
       )}
       <footer>
-        <div className="glass segmented">
+        <button
+          className="glass info"
+          aria-label="Map controls"
+          aria-expanded={controls}
+          title={controls ? "Hide map controls" : "Show map controls"}
+          onClick={() => setControls(!controls)}
+        >
+          i
+        </button>
+        <div hidden={!controls} className="glass segmented">
           <button className="chosen" aria-label="Map" onClick={() => navigate(current.id)}>
             <Network />
             <span>Map</span>
@@ -326,7 +336,7 @@ function App({ saved }: { saved: Edits }) {
             <span>Outline</span>
           </button>
         </div>
-        <div className="hints">
+        <div hidden={!controls} className="hints">
           <span>
             <Move />
             Drag to pan
@@ -340,7 +350,7 @@ function App({ saved }: { saved: Edits }) {
             Click to explore
           </span>
         </div>
-        <div className="glass zoom">
+        <div hidden={!controls} className="glass zoom">
           {h.ids.length > 1 && (
             <>
               <button aria-label="Back" disabled={!h.pos} onClick={() => step(-1)}>

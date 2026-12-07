@@ -118,6 +118,26 @@ header {
 }
 footer {
   bottom: 26px;
+  min-height: 42px;
+  gap: 10px;
+}
+[hidden] {
+  display: none !important;
+}
+.info {
+  width: 36px;
+  border-radius: 50%;
+  font: italic 600 20px Georgia, serif;
+}
+.info[aria-expanded="true"] {
+  background: #1d2c28;
+  color: white;
+}
+.info[aria-expanded="true"]:hover {
+  background: #344b45;
+}
+.zoom {
+  margin-left: auto;
 }
 header > *,
 footer > * {
@@ -543,7 +563,11 @@ aside button:hover:enabled {
 }
 @media (max-width: 1020px) {
   .hints {
-    display: none;
+    bottom: 55px;
+    padding: 6px 12px;
+    background: var(--glass);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
   }
 }
 @media (max-width: 720px) {
@@ -555,7 +579,15 @@ aside button:hover:enabled {
   header {
     top: 16px;
   }
+  .hints {
+    gap: 10px;
+  }
+  .hints span {
+    font-size: 11px;
+    gap: 4px;
+  }
   footer {
+    gap: 4px;
     bottom: 16px;
   }
   .logo b,
@@ -628,6 +660,16 @@ aside button:hover:enabled {
   }
   .brand:has([aria-label="Group options"]) .logo,
   .brand:has([aria-label="Group options"]) .slash {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  .segmented {
+    position: absolute;
+    bottom: 88px;
+    left: 0;
+  }
+  .hints svg {
     display: none;
   }
 }
