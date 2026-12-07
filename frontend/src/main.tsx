@@ -211,6 +211,9 @@ function App({ saved }: { saved: Edits }) {
         return
       }
       if (panel) return
+      if (e.key.toLowerCase() === "i" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+        setControls((shown) => !shown)
+      }
       if (e.key === "Escape") navigate(current.parent || root)
       if (e.key === "Home") navigate(root)
       if (e.key === "+" || e.key === "=") api.current?.(1.3)
@@ -315,7 +318,8 @@ function App({ saved }: { saved: Edits }) {
           className="glass info"
           aria-label="Map controls"
           aria-expanded={controls}
-          title={controls ? "Hide map controls" : "Show map controls"}
+          aria-keyshortcuts="i"
+          title={controls ? "Hide map controls (I)" : "Show map controls (I)"}
           onClick={() => setControls(!controls)}
         >
           i

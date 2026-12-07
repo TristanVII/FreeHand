@@ -14,7 +14,7 @@ Use the same browser profile and port to see previous browser edits.
 
 ## Explore
 
-Use the **i** button at the bottom left to show or hide search, view options, gestures and zoom controls.
+Press **I** or click the bottom-left **i** button to show or hide search, view options, gestures and zoom controls.
 
 - Click a group to move closer. Click a card to read it. Drag to pan, scroll to zoom, or pinch on a trackpad.
 - Escape moves up one level. Home fits the whole map. Alt + Left and Alt + Right move through visited groups.
