@@ -27,7 +27,7 @@ def colors(root):
 def test_signature_and_original_spectrum_match_in_both_themes_and_readme():
     paths = []
     for theme in ("light", "dark"):
-        logo = svg(f"src/freehand/web/logo-on-{theme}.svg")
+        logo = svg(f"src/freehand/_old_web/logo-on-{theme}.svg")
         header = svg(f"docs/assets/readme-header-{theme}.svg")
         assert colors(logo) == colors(header) == PALETTE
         logo_paths = list(logo.iter(NS + "path"))
@@ -42,7 +42,7 @@ def test_signature_and_original_spectrum_match_in_both_themes_and_readme():
             assert wordmark.get("stroke-linejoin") == "round"
         paths.append((mark, logo_paths[10].get("d"), logo.get("viewBox")))
     assert paths[0] == paths[1]
-    icon = svg("src/freehand/web/favicon.svg")
+    icon = svg("src/freehand/_old_web/favicon.svg")
     assert colors(icon) == PALETTE
     assert icon.find(NS + "path").get("fill") == "#FFFFFF"
     assert all(rect.get("rx") == "115.2" for rect in icon.findall(NS + "rect"))
@@ -51,7 +51,7 @@ def test_signature_and_original_spectrum_match_in_both_themes_and_readme():
 def test_desktop_rasters_are_current_and_have_the_expected_canvas():
     manifest = json.loads((ROOT / "desktop/build/icons.json").read_text())
     outputs = {"desktop/build/icon.png", "desktop/build/icon-mac.png"}
-    assert set(manifest["sha256"]) == outputs | {"src/freehand/web/favicon.svg"}
+    assert set(manifest["sha256"]) == outputs | {"src/freehand/_old_web/favicon.svg"}
     assert manifest["size"] == 1024 and manifest["mac_tile"] == 824
     for name, digest in manifest["sha256"].items():
         data = (ROOT / name).read_bytes()
@@ -73,7 +73,7 @@ def test_web_serves_the_same_brand_assets_that_ship_on_disk():
     for name in ("favicon.svg", "logo-on-light.svg", "logo-on-dark.svg"):
         data, content_type = server.STATIC["/" + name]
         assert content_type == "image/svg+xml"
-        assert data == (ROOT / "src/freehand/web" / name).read_bytes()
+        assert data == (ROOT / "src/freehand/_old_web" / name).read_bytes()
 
 
 def test_readme_references_both_updated_headers_with_a_shared_cache_version():

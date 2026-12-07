@@ -5,13 +5,12 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 
 from freehand import server
 
-WEB = Path(server.__file__).parent / "web"
+WEB = server.WEB
 
 
 def run(script: str, *files: str) -> object:

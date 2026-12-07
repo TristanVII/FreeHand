@@ -22,7 +22,7 @@ RESOLVE_URL = f"https://data.jsdelivr.com/v1/packages/npm/{PACKAGE}/resolved"
 LISTING_URL = "https://data.jsdelivr.com/v1/packages/npm/{package}@{version}?structure=flat"
 ICON_URL = "https://cdn.jsdelivr.net/npm/{package}@{version}/icons/{slug}.svg"
 CATALOG_URL = "https://models.dev/api.json"
-# what the pages ask for besides model names: a service's brand (serviceBrand in web/app.js)
+# what the pages ask for besides model names: a service's brand (serviceBrand in _old_web/app.js)
 SERVICE_WORDS = ["openai", "claude", "moonshot", "ollama", "lmstudio"]
 
 

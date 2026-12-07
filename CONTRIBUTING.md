@@ -58,7 +58,7 @@ loads [AGENTS.md](AGENTS.md), and disclose AI assistance in the pull request tem
 src/freehand/runtime/    stdlib-only agent loop (agent.py, providers.py, auth.py, run.sh); also runs in task containers
 src/freehand/cli.py      command line; ui.py the interactive session; tui.py the input area and pickers;
                          session.py sessions and first-message context; export.py the HTML export
-src/freehand/control.py  a session driven by a program; server.py and web/ the browser interface on top of it
+src/freehand/control.py  a session driven by a program; server.py and _old_web/ serve the legacy browser UI
 src/freehand/mcp.py      MCP client behind `freehand mcp`
 desktop/                 Electron shell around `freehand web`
 src/freehand/prompt.md   system prompt ({transcript_path} and {image_part} are filled in at startup)

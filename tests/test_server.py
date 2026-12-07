@@ -733,10 +733,9 @@ def test_shift_enter_in_a_list_starts_the_next_item(tmp_path):
     """The composer's list continuation, run as it ships (node is not a dependency; skipped without it)."""
     import shutil
     import subprocess
-    from pathlib import Path
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    app = (Path(server.__file__).parent / "web" / "app.js").read_text(encoding="utf-8")
+    app = (server.WEB / "app.js").read_text(encoding="utf-8")
     fn = app[app.index("function continueList"):app.index("\nfunction drawThumbs")]
     cases = [("1. buy milk", None), ("note\n  9) nine", None), ("1. a\n2. ", None), ("- item", None),
              ("plain text", None), ("1. ab", 4), ("1. ab", 1)]
@@ -917,10 +916,9 @@ def test_an_image_the_model_shows_is_read_only_from_the_work_or_temp_folders(pro
 def test_markdown_shows_a_local_image_and_leaves_one_on_the_web_a_link(tmp_path):
     import shutil
     import subprocess
-    from pathlib import Path as P
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    md = (P(server.__file__).parent / "web" / "md.js").read_text(encoding="utf-8")
+    md = (server.WEB / "md.js").read_text(encoding="utf-8")
     script = md + "\nconsole.log(markdown('Here: ![the chart](out/chart.png) and ![x](https://example.com/a.png)'));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     assert '<img class="md-img" alt="the chart" data-path="out/chart.png">' in out

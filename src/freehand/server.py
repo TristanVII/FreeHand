@@ -1,6 +1,6 @@
 """`freehand web`: the sessions of this machine in a browser window, and what the desktop app shows.
 
-A small HTTP server on the loopback interface, standard library only. It serves the page in web/ and a JSON API over
+A local server on the loopback interface, standard library only. It serves the page in _old_web/ and a JSON API over
 the same sessions the terminal interface uses (control.py runs them), with one stream of events per session
 (server-sent events).
 
@@ -41,7 +41,7 @@ from freehand.html_preview import HTML_FILES, HTMLPreviews
 from freehand.runtime import auth, providers
 from freehand.runtime.agent import plan_signs
 
-WEB = Path(__file__).resolve().parent / "web"
+WEB = Path(__file__).resolve().parent / "_old_web"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml"}
 # every file of the page, by the address it is asked for at, read once: the page a server hands out is the one it

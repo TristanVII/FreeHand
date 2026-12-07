@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 
 MARKER = "<!-- freehand-pr-hygiene -->"
 VISUAL_FILES = {"src/freehand/tui.py", "src/freehand/ui.py", "src/freehand/export.py"}
-VISUAL_PREFIXES = ("src/freehand/web/", "desktop/")
+VISUAL_PREFIXES = ("src/freehand/_old_web/", "desktop/")
 VISUAL_DOC_SUFFIXES = {".md", ".txt", ".json"}
 CORE_FILES = {"src/freehand/prompt.md", "src/freehand/integrations/harbor.py"}
 VISUAL_EVIDENCE_RE = re.compile(

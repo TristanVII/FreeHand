@@ -223,7 +223,7 @@ function createWindow(url) {
   });
   if (!app.isPackaged) {
     require("./development").install(win.webContents.session,
-      path.join(__dirname, "..", "src", "freehand", "web"), () => allowedOrigin);
+      path.join(__dirname, "..", "src", "freehand", "_old_web"), () => allowedOrigin);
   }
   win.on("close", () => { if (!SMOKE && !win.isFullScreen()) remember({ bounds: win.getNormalBounds() }); });
   win.on("focus", () => {

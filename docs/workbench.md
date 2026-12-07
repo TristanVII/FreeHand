@@ -95,7 +95,7 @@ provide filesystem-level transactions.
   desktop app also keeps a `0600` write-ahead copy and replays unacknowledged edits after a service restart.
 - **Integrated terminals:** terminals survive panel switches and window closes/reopens, and stop when the background
   service restarts (restarting the service is refused while a model turn is running). The built-in terminal renderer
-  (`src/freehand/web/terminal.js`) supports 16/256/true colour, text attributes, cursor movement, scroll regions,
+  (`src/freehand/_old_web/terminal.js`) supports 16/256/true colour, text attributes, cursor movement, scroll regions,
   line/character insert and delete, alternate screen, bracketed paste, application cursor keys, wide CJK characters
   and 3,000 lines of scrollback. Mouse reporting and terminal graphics protocols are not supported; use an external
   terminal for programs that require them. Terminal output never executes HTML or OSC clipboard sequences.

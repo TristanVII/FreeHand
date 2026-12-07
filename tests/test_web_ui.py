@@ -30,7 +30,7 @@ def test_local_link_type_icons_are_escaped_local_svg(name, kind, icon):
     html = markdown(f"[document]({name})")
     assert f'class="i file-type type-{kind} fi-{icon}"' in html and 'aria-hidden="true"' in html
     assert "style=" not in html                       # the page's CSP allows no style attribute
-    css = (Path(server.__file__).parent / "web" / "file-icons.css").read_text()
+    css = (server.WEB / "file-icons.css").read_text()
     assert f".fi-{icon} {{ --fi-light: #" in css
     assert '<svg' in html and 'data-file=' in html
     assert 'src=' not in html

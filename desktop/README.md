@@ -14,7 +14,7 @@ next start when Freehand was updated, unless something is running in it.
 ```
 desktop app (Electron)  ──asks──▶  freehand web --background  ──▶  http://127.0.0.1:<port>/?token=…
         │                                   │
-        └──────── shows the page ◀──────────┘   src/freehand/web/ (the same page a browser gets)
+        └──────── shows the page ◀──────────┘   src/freehand/_old_web/ (the same page a browser gets)
 ```
 
 The app starts in **No project** when no folder was selected before. Each new session then gets a persistent
@@ -63,7 +63,7 @@ npm start          # FREEHAND_BIN=/path/to/freehand npm start   uses a particula
 npm run smoke      # loads the page in a hidden window, prints one JSON line about it, quits
 ```
 
-`npm start` reads UI files from this checkout's `src/freehand/web/`, including when the background service is busy
+`npm start` reads UI files from this checkout's `src/freehand/_old_web/`, including when the background service is busy
 and still running an older build. Reopen or reload the window after UI edits. Authentication and API requests still
 go to the shared service, so running turns and terminals keep working. Packaged apps use their bundled UI snapshot;
 Python/backend edits take effect when the service can restart after its running work finishes.
@@ -94,7 +94,7 @@ npm run dist       # dmg and zip on macOS, AppImage, deb and rpm on Linux, in de
 
 `build/icon.png` is the logo's square icon, edge to edge, for Linux and Windows. `build/icon-mac.png` is the same
 icon at 824 of 1024 pixels with a soft shadow, the margin every macOS icon has: without it the Dock's icon looks
-larger than its neighbours. Both are generated from `src/freehand/web/favicon.svg`;
+larger than its neighbours. Both are generated from `src/freehand/_old_web/favicon.svg`;
 regenerate them from the repository root with `uv run --no-project desktop/scripts/render-icons.py`.
 
 For signed distribution, supply your Developer ID and notarization credentials and run the explicit release
