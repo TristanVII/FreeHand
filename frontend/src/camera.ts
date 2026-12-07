@@ -1,10 +1,22 @@
 import { type Branch, type Point, root } from "./model.ts"
 export type Camera = Point & { zoom: number }
+// Use the same card spacing across differently sized islands.
+export function cardLimit(item: Branch, w: number, h: number) {
+  return Math.min(155, Math.max(98, Math.min(w * 0.29, h * 0.2))) / item.size
+}
+
+export function zoomLimit(group: Branch, w: number, h: number): number {
+  if (group.kind !== "group") return cardLimit(group, w, h)
+  let limit = fit(group, w, h).zoom
+  for (const child of group.children) limit = Math.max(limit, zoomLimit(child, w, h))
+  return limit
+}
+
 export function fit(b: Branch, w: number, h: number): Camera {
   const mobile = w / h < 0.94
   const leaf = b.children.length > 0 && b.children.every((c) => c.kind !== "group")
   const wide = b.id === root
-  let width = wide ? (mobile ? 690 : 1280) : b.size * 1.2
+  const width = wide ? (mobile ? 690 : 1280) : b.size * 1.2
   let height = wide ? (mobile ? 838 : 707) : b.size * 0.92
   let { x, y } = b
   if (wide) {
@@ -13,7 +25,7 @@ export function fit(b: Branch, w: number, h: number): Camera {
     height += y * 2
   }
   const zoom = Math.min(w / width, (h - (wide ? 68 : 108)) / height)
-  return { x, y, zoom: leaf ? Math.max(zoom, Math.min(128, w * 0.34) / b.children[0].size) : zoom }
+  return { x, y, zoom: leaf ? Math.max(zoom, cardLimit(b.children[0], w, h) * 0.76) : zoom }
 }
 export function project(p: Point, c: Camera, w: number, h: number) {
   return { x: (p.x - c.x) * c.zoom + w / 2, y: (p.y - c.y) * c.zoom + h / 2 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useLayoutEffect } from "react"
 import { BookOpen, Shapes, Lightbulb, Layers3, UserRound, Orbit, Folder, FileText, Image } from "lucide-react"
 import { type Branch, type Point, root } from "./model.ts"
-import { blend, fit, project, zoomAt, type Camera } from "./camera.ts"
+import { blend, cardLimit, fit, project, zoomAt, zoomLimit, type Camera } from "./camera.ts"
 import { particles } from "./particles.ts"
 
 const icons = [Orbit, Lightbulb, Shapes, Layers3, UserRound, BookOpen]
@@ -31,15 +31,45 @@ export function MapView(props: Props) {
   const last = useRef<Marker[]>([])
   const [error, setError] = useState(false)
   function position() {
+    const w = innerWidth
+    const h = innerHeight
+    const distance = (m: Marker) => Math.hypot(m.x - w / 2, m.y - h / 2)
+    const cardScale = (m: Marker) => Math.min(1, m.size / 112, (w - 32) / 268)
+    let center: Marker | undefined
+    for (const m of last.current) {
+      if (m.b.kind === "group" || m.opacity < 0.05 || m.x < 0 || m.y < 0 || m.x > w || m.y > h) continue
+      if (!center || distance(m) < distance(center)) center = m
+    }
     for (const m of last.current) {
       const el = labels.current.get(m.b.id)
       if (!el) continue
-      const scale = m.b.kind === "group" ? 1 : Math.min(1.4, m.size / 170)
-      el.style.transform =
-        "translate3d(" + m.x + "px," + m.y + "px,0) translate(-50%,-50%) scale(" + scale + ")"
-      el.style.opacity = String(m.opacity)
-      el.style.pointerEvents = m.opacity > 0.42 ? "auto" : "none"
-      el.tabIndex = m.opacity > 0.42 ? 0 : -1
+      const card = m.b.kind !== "group"
+      const focus = m === center
+      const depth = card ? blend(distance(m) / (Math.hypot(w, h) * 0.52)) : 0
+      const scale = card ? cardScale(m) : 1
+      el.classList.toggle("focused", focus)
+      el.style.transform = `translate3d(${m.x}px,${m.y}px,0) translate(-50%,-50%) scale(${scale})`
+      if (card) {
+        const emphasis = focus ? 1 : 0.47 - depth * 0.21
+        // Move only the preview, keeping the map coordinates used for focus and pan unchanged.
+        let offset = "0px 0px"
+        if (center && !focus) {
+          const x = m.x - center.x
+          const y = m.y - center.y
+          const combined = cardScale(center) + scale * emphasis
+          const gap = Math.max(Math.abs(x) / (134 * combined + 14), Math.abs(y) / (89 * combined + 14))
+          if (gap > 0 && gap < 1) {
+            const push = (1 / gap - 1) / scale
+            offset = `${x * push}px ${y * push}px`
+          }
+        }
+        el.style.setProperty("--offset", offset)
+        el.style.setProperty("--card-scale", String(emphasis))
+        el.style.setProperty("--blur", (focus ? 0 : depth ** 2 * 1.2) + "px")
+      }
+      el.style.opacity = String(focus ? 1 : m.opacity * (1 - depth * 0.65))
+      if (!card) el.style.pointerEvents = m.opacity > 0.42 ? "auto" : "none"
+      el.tabIndex = focus || m.opacity > 0.42 ? 0 : -1
     }
   }
   useLayoutEffect(position, [markers])
@@ -51,11 +81,17 @@ export function MapView(props: Props) {
     let w = innerWidth,
       h = innerHeight
     let cam = fit(latest.current.focus, w, h)
+    let limit = zoomLimit(latest.current.home, w, h)
+    let visible = latest.current.focus
+    function maxZoom() {
+      // Panning into a sparser group must not turn the next zoom-in into a zoom-out.
+      if (!visible.children.length || visible.children.some((c) => c.kind === "group")) return limit
+      return Math.max(cam.zoom, zoomLimit(visible, w, h))
+    }
     let destination: Camera | undefined
     let glide: Camera | undefined
     let start = 0,
       initial = cam
-    let visible = latest.current.focus
     let previous = "",
       tree: Branch | undefined
     const motion = matchMedia("(prefers-reduced-motion: reduce)")
@@ -77,22 +113,22 @@ export function MapView(props: Props) {
       if (!layer) return
       const { home } = latest.current
       const base = fit(home, w, h).zoom
+      if (tree && tree !== home) limit = zoomLimit(home, w, h)
       const active: Marker[] = []
       layer.start(w, h)
+      const cards: Marker[] = []
       let closest = home,
-        best = Infinity,
-        cards = 0
+        best = Infinity
       function visit(b: Branch, alpha: number, labels: number) {
         const { x, y } = project(b, cam, w, h)
         const size = b.size * cam.zoom
         if (alpha < 0.01 || x < -size || x > w + size || y < -size || y > h + size) return
         if (b.kind !== "group") {
-          const show = cards < 100 ? labels * blend((size - 30) / 55) : 0
+          const show = labels * blend((size - 30) / 55)
           const diameter = Math.min(7, 1.16 + size * 0.24)
           if (show < 1) layer!.mark(b, x, y, diameter, alpha * (1 - show))
           if (show > 0 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
-            active.push({ b, x, y, opacity: alpha * show, size })
-            cards++
+            cards.push({ b, x, y, opacity: alpha * show, size })
           }
           return
         }
@@ -114,6 +150,13 @@ export function MapView(props: Props) {
         for (const child of b.children) visit(child, alpha, labels * fade * (1 - unrelated))
       }
       for (const b of home.children) visit(b, 1, 1)
+      // Keep central cards when more previews are in range than the DOM budget permits.
+      if (cards.length > 100) {
+        const distance = (m: Marker) => (m.x - w / 2) ** 2 + (m.y - h / 2) ** 2
+        cards.sort((a, b) => distance(a) - distance(b))
+        for (const m of cards.splice(100)) layer.mark(m.b, m.x, m.y, 7, m.opacity)
+      }
+      active.push(...cards)
       if (w < 750) {
         const placed: Marker[] = []
         for (const m of active) {
@@ -202,7 +245,7 @@ export function MapView(props: Props) {
       destination = fit(b, w, h)
       const item = latest.current.locate
       if (item && item.parent === b.id) {
-        destination = { x: item.x, y: item.y, zoom: Math.max(destination.zoom, 196 / item.size) }
+        destination = { x: item.x, y: item.y, zoom: Math.max(destination.zoom, cardLimit(item, w, h)) }
       }
       if (reduced || (cam.zoom === destination.zoom && cam.x === destination.x && cam.y === destination.y)) {
         cam = destination
@@ -213,7 +256,7 @@ export function MapView(props: Props) {
     function zoom(factor: number, x = w / 2, y = h / 2) {
       destination = undefined
       const base = fit(latest.current.home, w, h).zoom
-      glide = zoomAt(glide ?? cam, { x: x - w / 2, y: y - h / 2 }, factor, base * 0.4, 1e12)
+      glide = zoomAt(glide ?? cam, { x: x - w / 2, y: y - h / 2 }, factor, base * 0.4, maxZoom())
       if (reduced) {
         cam = glide
         stop()
@@ -272,7 +315,7 @@ export function MapView(props: Props) {
           { x: (p.x + other.x - w) / 2, y: (p.y + other.y - h) / 2 },
           ratio,
           fit(latest.current.home, w, h).zoom * 0.4,
-          1e12,
+          maxZoom(),
         )
       }
       cam.x -= (x - p.x) / cam.zoom / (other ? 2 : 1)
@@ -302,6 +345,7 @@ export function MapView(props: Props) {
       w = innerWidth
       h = innerHeight
       stop()
+      limit = zoomLimit(latest.current.home, w, h)
       cam = fit(latest.current.focus, w, h)
       schedule()
     }
@@ -377,17 +421,17 @@ export function MapView(props: Props) {
                 <small>{b.count.toLocaleString("en-US")}</small>
               </>
             ) : (
-              <>
+              <span className="memory">
                 {b.image ? (
                   <img draggable={false} src={b.image} alt="" />
                 ) : (
-                  <>
+                  <span className="note-heading">
                     <Icon node={b} />
-                    <p>{b.body}</p>
-                  </>
+                    <strong>{b.title}</strong>
+                  </span>
                 )}
-                <strong>{b.title}</strong>
-              </>
+                {b.image ? <strong>{b.title}</strong> : <span className="excerpt">{b.body}</span>}
+              </span>
             )}
           </button>
         )

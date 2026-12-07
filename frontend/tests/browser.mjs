@@ -38,7 +38,47 @@ try {
   await text("Projects")
   await text("Atlas")
   await text("Highlights")
-  await page.locator('.card img[src*="study-2"]').first().click()
+  const focused = page.locator(".card.focused")
+  await focused.waitFor()
+  const assertCenter = async () => {
+    const cards = await page.locator(".card").evaluateAll((elements) =>
+      elements.map((el) => {
+        const rect = el.getBoundingClientRect()
+        const x = rect.left + rect.width / 2 - innerWidth / 2
+        const y = rect.top + rect.height / 2 - innerHeight / 2
+        return {
+          center: el.classList.contains("focused"),
+          distance: Math.hypot(x, y),
+          width: el.querySelector(".memory").getBoundingClientRect().width,
+        }
+      }),
+    )
+    cards.sort((a, b) => a.distance - b.distance)
+    assert.equal(cards.filter((c) => c.center).length, 1)
+    assert.ok(cards[0].center && cards[0].width > cards[1].width)
+  }
+  await assertCenter()
+  const level = () => page.locator(".surface").getAttribute("data-zoom")
+  const start = await level()
+  await page.mouse.move(680, 410)
+  await page.mouse.wheel(0, -600)
+  await page.waitForFunction((initial) => document.querySelector(".surface").dataset.zoom !== initial, start)
+  const maximum = await level()
+  await click("Zoom in")
+  await page.keyboard.press("=")
+  await page.mouse.wheel(0, -600)
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+  assert.equal(await level(), maximum)
+  await assertCenter()
+  const image = page.locator('.card img[src*="study-2"]').first()
+  const box = await image.locator("..").boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(680, 410, { steps: 6 })
+  await page.mouse.up()
+  await focused.locator("img").waitFor()
+  await assertCenter()
+  await focused.locator("img").click()
   await page.locator(".preview").waitFor()
   await click("Close")
   await page.keyboard.press("Escape")

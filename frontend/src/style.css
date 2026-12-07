@@ -219,8 +219,10 @@ footer > * {
 .marker,
 .card {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
+}
+.marker,
+.memory {
   background: #fffffff7;
   box-shadow:
     0 2px 5px #182f2921,
@@ -250,45 +252,85 @@ footer > * {
   height: 16px;
 }
 .marker:hover:enabled,
-.card:hover:enabled {
+.card:hover:enabled .memory {
   background: white;
   box-shadow:
     0 5px 22px #122e2933,
     0 0 0 2px #fff9;
 }
 .card {
-  width: 162px;
-  height: 135px;
-  display: flex;
-  align-items: stretch;
-  flex-direction: column;
-  padding: 12px;
-  font-size: 12px;
-  white-space: normal;
-  text-align: left;
-  justify-content: space-between;
-  overflow: hidden;
-  border-radius: 13px;
+  width: 268px;
+  height: 178px;
+  padding: 0;
+  border-radius: 20px;
+  pointer-events: none;
+  transition: opacity 210ms ease;
 }
-.card strong {
+.card.focused {
+  z-index: 2;
+}
+.card:hover:enabled {
+  background: none;
+}
+.memory {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  padding: 19px;
+  gap: 14px;
+  border-radius: inherit;
+  text-align: left;
+  overflow: hidden;
+  translate: var(--offset);
+  transform: scale(var(--card-scale));
+  filter: blur(var(--blur));
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.25, 1),
+    translate 260ms ease,
+    filter 220ms,
+    box-shadow 220ms;
+}
+.card[tabindex="0"] .memory {
+  pointer-events: auto;
+}
+.focused .memory {
+  box-shadow: 0 14px 40px #1a393421, 0 3px 8px #1a393411;
+}
+.note-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.note-heading svg {
+  color: #486960;
+}
+.memory strong {
+  font-size: 15px;
   white-space: nowrap;
   flex: none;
+  max-width: 100%;
 }
-.card p {
-  font-size: 11px;
+.note-heading strong {
+  flex: 1;
+}
+.excerpt {
+  font-size: 13px;
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  line-height: 1.4;
-  color: #64706d;
-  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #53605c;
 }
-.card img {
+.memory img {
   object-fit: cover;
-  width: calc(100% + 24px);
-  height: 100px;
-  margin: -12px -12px 0;
+  width: calc(100% + 38px);
+  height: 130px;
+  flex: none;
+  margin: -19px -19px -1px;
 }
 .zoom,
 .segmented,
