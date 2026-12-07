@@ -32,6 +32,7 @@ export async function particles(host: HTMLElement) {
   }
   const pool: ReturnType<typeof createDot>[] = []
   let used = 0
+  let previous: Point | null = null
   function mark(node: Branch, x: number, y: number, d: number, alpha: number) {
     const dot = (pool[used] ??= createDot())
     used++
@@ -55,19 +56,20 @@ export async function particles(host: HTMLElement) {
       const dot = pool[i]
       const { sprite, x, y, weight, phase } = dot
       if (reduced) dot.dx = dot.dy = dot.vx = dot.vy = 0
-      else spring(dot, x, y, cursor, dt)
-      const field = Math.min(1, (dot.dx * dot.dx + dot.dy * dot.dy) / 180)
+      else spring(dot, x, y, previous, cursor, dt)
+      const field = Math.min(1, (dot.dx * dot.dx + dot.dy * dot.dy) / 900)
       const wave = reduced ? 0 : Math.sin(x * 0.031 + y * 0.022 - time * 1.8 + 0.45 * phase)
       const drift = reduced ? 0 : Math.sin(time * 1.24 + phase)
       const pulse = wave * 0.65 + drift * 0.35
       sprite.x = x + dot.dx + wave * 0.84 + drift * 0.36
       sprite.y = y + dot.dy + drift * 0.75 - wave * 0.49
-      const size = 0.88 + weight * 0.55 + pulse * 0.14 + field * 0.72
+      const size = 0.88 + weight * 0.55 + pulse * 0.14 + field * 0.11
       sprite.scaleX = sprite.scaleY = dot.d * size / 22
-      sprite.alpha = dot.alpha * Math.min(1, 0.65 + weight * 0.34 + pulse * 0.16 + field * 0.42)
-      const glow = Math.max(field, weight > 0.93 ? 0.55 : 0)
+      sprite.alpha = dot.alpha * Math.min(1, 0.65 + weight * 0.34 + pulse * 0.16 + field * 0.12)
+      const glow = Math.max(field * 0.32, weight > 0.93 ? 0.55 : 0)
       sprite.tint = ((23 - 21 * glow) << 16) | ((46 + 94 * glow) << 8) | (41 + 79 * glow)
     }
+    previous = cursor
     app.render()
   }
   return {
