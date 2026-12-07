@@ -25,24 +25,28 @@ export async function particles(host: HTMLElement) {
     dynamicProperties: { position: true, vertex: true, color: true, rotation: false },
   })
   app.stage.addChild(layer)
-  function createDot() {
-    const sprite = new Particle({ texture, anchorX: 0.5, anchorY: 0.5 })
-    layer.addParticle(sprite)
-    return { sprite, id: "", x: 0, y: 0, d: 0, alpha: 0, phase: 0, weight: 0, dx: 0, dy: 0, vx: 0, vy: 0 }
+  function createDot(node: Branch) {
+    const rand = random(node.id)
+    const weight = rand()
+    return { x: 0, y: 0, d: 0, alpha: 0, weight, phase: rand() * Math.PI * 2, dx: 0, dy: 0, vx: 0, vy: 0 }
   }
-  const pool: ReturnType<typeof createDot>[] = []
-  let used = 0
+  // Culling changes draw order. Only sprites can be reused by index, springs belong to their nodes.
+  const states = new WeakMap<Branch, ReturnType<typeof createDot>>()
+  const visible: ReturnType<typeof createDot>[] = []
+  const sprites: Particle[] = []
   let previous: Point | null = null
   function mark(node: Branch, x: number, y: number, d: number, alpha: number) {
-    const dot = (pool[used] ??= createDot())
-    used++
-    if (dot.id !== node.id) {
-      const rand = random(node.id)
-      dot.id = node.id
-      dot.weight = rand()
-      dot.phase = rand() * Math.PI * 2
-      dot.dx = dot.dy = dot.vx = dot.vy = 0
+    let dot = states.get(node)
+    if (!dot) {
+      dot = createDot(node)
+      states.set(node, dot)
     }
+    if (visible.length === sprites.length) {
+      const sprite = new Particle({ texture, anchorX: 0.5, anchorY: 0.5 })
+      layer.addParticle(sprite)
+      sprites.push(sprite)
+    }
+    visible.push(dot)
     dot.x = x
     dot.y = y
     dot.d = d
@@ -52,9 +56,10 @@ export async function particles(host: HTMLElement) {
   // Reuse the projected positions between camera changes. Idle motion never updates React or the layout.
   function draw(now: number, dt: number, cursor: Point | null, reduced: boolean) {
     const time = now * 0.001
-    for (let i = 0; i < used; i++) {
-      const dot = pool[i]
-      const { sprite, x, y, weight, phase } = dot
+    for (let i = 0; i < visible.length; i++) {
+      const dot = visible[i]
+      const sprite = sprites[i]
+      const { x, y, weight, phase } = dot
       if (reduced) dot.dx = dot.dy = dot.vx = dot.vy = 0
       else spring(dot, x, y, previous, cursor, dt)
       const field = Math.min(1, (dot.dx * dot.dx + dot.dy * dot.dy) / 900)
@@ -74,14 +79,14 @@ export async function particles(host: HTMLElement) {
   }
   return {
     start(w: number, h: number) {
-      used = 0
+      visible.length = 0
       if (app.screen.width !== w || app.screen.height !== h) app.renderer.resize(w, h)
     },
     mark,
     draw,
     end() {
-      for (let i = used; i < pool.length; i++) pool[i].sprite.alpha = 0
-      return used
+      for (let i = visible.length; i < sprites.length; i++) sprites[i].alpha = 0
+      return visible.length
     },
     dispose() {
       app.destroy(true, { children: true })

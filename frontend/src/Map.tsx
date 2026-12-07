@@ -169,7 +169,8 @@ export function MapView(props: Props) {
       } else if (glide) {
         const a = 0.32
         cam = {
-          zoom: cam.zoom + (glide.zoom - cam.zoom) * a,
+          // Interpolate world units per pixel with position to keep the cursor anchored on every frame.
+          zoom: 1 / ((1 - a) / cam.zoom + a / glide.zoom),
           x: cam.x + (glide.x - cam.x) * a,
           y: cam.y + (glide.y - cam.y) * a,
         }
@@ -222,6 +223,7 @@ export function MapView(props: Props) {
     props.api.current = zoom
     function wheel(e: WheelEvent) {
       e.preventDefault()
+      if (!reduced) cursor = { x: e.clientX, y: e.clientY }
       if (!e.ctrlKey && (e.deltaX || e.shiftKey || (!e.deltaMode && Math.abs(e.deltaY) < 40))) {
         stop()
         cam.x += (e.shiftKey ? e.deltaY : e.deltaX) / cam.zoom

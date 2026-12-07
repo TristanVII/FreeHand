@@ -99,6 +99,31 @@ try {
   await page.reload()
   await page.locator(".marker").first().waitFor()
   assert.equal(await page.locator(".marker").count(), 6)
+
+  // Zoom over a dense patch of Projects. Sample the particle layer before the browser clears its frame.
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.reload()
+  await page.locator(".marker").first().waitFor()
+  await page.mouse.move(527, 516)
+  const frames = await page.evaluate(async () => {
+    const canvas = document.querySelector(".surface canvas")
+    const scale = canvas.width / innerWidth
+    const sample = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
+    const next = () => new Promise(requestAnimationFrame)
+    for (let i = 0; i < 36; i++) await next()
+    canvas.dispatchEvent(new WheelEvent("wheel", { deltaY: -405, clientX: 527, clientY: 516, bubbles: true }))
+    const frames = []
+    for (let i = 0; i < 12; i++) {
+      await next()
+      sample.clearRect(0, 0, 110, 110)
+      sample.drawImage(canvas, 472 * scale, 461 * scale, 110 * scale, 110 * scale, 0, 0, 110, 110)
+      const hasDots = (start, width) =>
+        sample.getImageData(start, start, width, width).data.some((v, k) => k % 4 === 3 && v > 20)
+      frames.push({ surrounding: hasDots(0, 110), center: hasDots(39, 32) })
+    }
+    return frames
+  })
+  assert.ok(frames.every((f) => f.surrounding && !f.center), JSON.stringify(frames))
   assert.deepEqual(errors, [])
   console.log("Map navigation, text, image upload, search, local persistence, undo and deletion passed.")
 } finally {
