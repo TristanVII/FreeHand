@@ -23,9 +23,9 @@ Press **I** or click the bottom-left **i** button to show or hide search, view o
 - Right-click a label, use the group menu or open a card to edit or delete it. Deleting a group removes its
   descendants. Undo is available for eight seconds or until the next edit.
 
-The six sample groups contain deterministic mock notes and images. Particle density represents the size of a
-group. Additional dots give the clusters texture. The app stores changes to the samples locally. Clearing
-site data removes edits. No data is synchronized.
+The six sample groups contain deterministic mock notes and images. Each dot represents one note or image.
+Zooming reveals its card at the same position. The app stores edits locally. Clearing site data removes edits.
+No data is synchronized.
 
 ## Checks
 

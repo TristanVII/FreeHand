@@ -13,7 +13,7 @@ export function fit(b: Branch, w: number, h: number): Camera {
     height += y * 2
   }
   const zoom = Math.min(w / width, (h - (wide ? 68 : 108)) / height)
-  return { x, y, zoom: leaf ? Math.max(zoom, Math.min(165, w * 0.34) / b.children[0].size) : zoom }
+  return { x, y, zoom: leaf ? Math.max(zoom, Math.min(128, w * 0.34) / b.children[0].size) : zoom }
 }
 export function project(p: Point, c: Camera, w: number, h: number) {
   return { x: (p.x - c.x) * c.zoom + w / 2, y: (p.y - c.y) * c.zoom + h / 2 }

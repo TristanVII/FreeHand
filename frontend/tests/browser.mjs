@@ -31,7 +31,7 @@ try {
   await text("Projects")
   await text("Atlas")
   await text("Highlights")
-  await page.locator(".card img").nth(2).click()
+  await page.locator('.card img[src*="study-2"]').first().click()
   await page.locator(".preview").waitFor()
   await click("Close")
   await page.keyboard.press("Escape")

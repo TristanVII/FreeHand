@@ -68,14 +68,15 @@ export function MapView(props: Props) {
       let closest = home,
         best = Infinity,
         cards = 0
-      function visit(b: Branch, alpha: number) {
+      function visit(b: Branch, alpha: number, labels: number) {
         const { x, y } = project(b, cam, w, h)
         const size = b.size * cam.zoom
         if (alpha < 0.01 || x < -size || x > w + size || y < -size || y > h + size) return
         if (b.kind !== "group") {
-          const show = blend((size - 30) / 55)
-          if (show < 1 || cards >= 100) layer!.mark(x, y, Math.min(8, size * 0.32), alpha * 0.65)
-          if (show > 0 && alpha > 0.06 && cards < 100 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
+          const show = cards < 100 ? labels * blend((size - 30) / 55) : 0
+          const diameter = Math.min(7, 1.16 + size * 0.24)
+          if (show < 1) layer!.mark(x, y, diameter, alpha * (1 - show))
+          if (show > 0 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
             active.push({ b, x, y, opacity: alpha * show, size })
             cards++
           }
@@ -86,25 +87,19 @@ export function MapView(props: Props) {
           b.parent === root ? Math.min(0.82 * relative, (cam.zoom / base - 0.95) * 0.95) : relative * 0.8
         const dist = Math.hypot((x - w / 2) / size, (y - h / 2) / size)
         const fade = blend((ratio - 0.39) / 0.28)
-        const unrelated = blend((dist - 0.56) / 0.28) * blend((ratio - 0.4) / 0.23)
-        alpha *= 1 - unrelated * 0.94
+        // At close range the camera may be over the edge of a region while its center is off screen.
+        const edge = 0.46 + 0.2 * blend(ratio - 0.8)
+        const unrelated = blend((dist - edge) / 0.23) * blend((ratio - 0.4) / 0.23)
+        alpha *= 1 - unrelated * 0.78
         if (ratio > (visible.id === b.id ? 0.49 : 0.54) && dist < 0.65 && size * (0.5 + dist) < best) {
           closest = b
           best = size * (0.5 + dist)
         }
-        const opacity = alpha * (1 - fade)
-        if (opacity > 0.005) {
-          layer!.draw(b, x, y, size, opacity)
-          if (size > 48 && active.length < 150 && opacity > 0.08) active.push({ b, x, y, size, opacity })
-        }
-        if (fade > 0 && unrelated < 0.98) {
-          if (!b.children.length && opacity <= 0.08) {
-            active.push({ b, x, y, size, opacity: alpha * fade })
-          }
-          for (const child of b.children) visit(child, alpha * fade)
-        }
+        const opacity = labels * alpha * (b.children.length ? 1 - fade : 1)
+        if (size > 48 && active.length < 150 && opacity > 0.08) active.push({ b, x, y, size, opacity })
+        for (const child of b.children) visit(child, alpha, labels * fade * (1 - unrelated))
       }
-      for (const b of home.children) visit(b, 1)
+      for (const b of home.children) visit(b, 1, 1)
       if (w < 750) {
         const placed: Marker[] = []
         for (const m of active) {

@@ -44,3 +44,23 @@ test("camera keeps the point under the pointer still across zoom", () => {
   const next = zoomAt(c, { x: p.x - 640, y: p.y - 400 }, 3, 0.1, 100)
   assert.deepEqual(project(b, next, 1280, 800), p)
 })
+
+test("each memory has a distinct site inside its island in both orientations", () => {
+  const data = seed()
+  for (const portrait of [false, true]) {
+    const { home, nodes } = layout(data, {}, portrait)
+    const locations = new Set<string>()
+    for (const node of nodes.values()) {
+      if (node.kind === "group") continue
+      const path = pathTo(node, nodes)
+      const island = path[1]
+      assert.ok(Math.abs(node.x - island.x) <= island.size * 0.5)
+      assert.ok(Math.abs(node.y - island.y) <= island.size * 0.4)
+      for (const parent of path.slice(1, -1)) {
+        assert.ok(Math.hypot(node.x - parent.x, node.y - parent.y) < parent.size * 0.65)
+      }
+      locations.add([node.x, node.y].join(","))
+    }
+    assert.equal(locations.size, home.count)
+  }
+})
