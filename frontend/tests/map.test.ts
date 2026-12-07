@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { layout, pathTo, seed, removeTree, root, type Entry } from "../src/model.ts"
+import { spring } from "../src/motion.ts"
 import { fit, project, zoomAt } from "../src/camera.ts"
 
 test("sample groups are deterministic and contain at least ten thousand memories", () => {
@@ -62,5 +63,22 @@ test("each memory has a distinct site inside its island in both orientations", (
       locations.add([node.x, node.y].join(","))
     }
     assert.equal(locations.size, home.count)
+  }
+})
+
+test("nearby dots repel, rebound and settle without moving distant dots", () => {
+  for (const dt of [1 / 120, 1 / 30, 0.5]) {
+    const s = { dx: 0, dy: 0, vx: 0, vy: 0 }
+    spring(s, 150, 0, { x: 0, y: 0 }, dt)
+    assert.equal(s.dx, 0)
+    for (let i = 0; i < 40; i++) spring(s, 20, 0, { x: 0, y: 0 }, dt)
+    assert.ok(s.dx > 10 && s.dx < 20)
+    let rebound = false
+    for (let i = 0; i < 200; i++) {
+      spring(s, 20, 0, null, dt)
+      rebound ||= s.dx < 0
+    }
+    assert.ok(rebound)
+    assert.deepEqual(s, { dx: 0, dy: 0, vx: 0, vy: 0 })
   }
 })

@@ -1,4 +1,6 @@
 import { Application, Texture, Particle, ParticleContainer } from "pixi.js"
+import { random, type Branch, type Point } from "./model.ts"
+import { spring } from "./motion.ts"
 
 export async function particles(host: HTMLElement) {
   const app = new Application()
@@ -23,21 +25,50 @@ export async function particles(host: HTMLElement) {
     dynamicProperties: { position: true, vertex: true, color: true, rotation: false },
   })
   app.stage.addChild(layer)
-  const pool: Particle[] = []
+  function createDot() {
+    const sprite = new Particle({ texture, anchorX: 0.5, anchorY: 0.5 })
+    layer.addParticle(sprite)
+    return { sprite, id: "", x: 0, y: 0, d: 0, alpha: 0, phase: 0, weight: 0, dx: 0, dy: 0, vx: 0, vy: 0 }
+  }
+  const pool: ReturnType<typeof createDot>[] = []
   let used = 0
-  function mark(x: number, y: number, d: number, a: number) {
-    let p = pool[used]
-    if (!p) {
-      p = new Particle({ texture, anchorX: 0.5, anchorY: 0.5 })
-      pool.push(p)
-      layer.addParticle(p)
-    }
+  function mark(node: Branch, x: number, y: number, d: number, alpha: number) {
+    const dot = (pool[used] ??= createDot())
     used++
-    p.x = x
-    p.y = y
-    p.scaleX = p.scaleY = d / 22
-    p.alpha = a
-    p.tint = 0x192e2a
+    if (dot.id !== node.id) {
+      const rand = random(node.id)
+      dot.id = node.id
+      dot.weight = rand()
+      dot.phase = rand() * Math.PI * 2
+      dot.dx = dot.dy = dot.vx = dot.vy = 0
+    }
+    dot.x = x
+    dot.y = y
+    dot.d = d
+    dot.alpha = alpha
+  }
+
+  // Reuse the projected positions between camera changes. Idle motion never updates React or the layout.
+  function draw(now: number, dt: number, cursor: Point | null, reduced: boolean) {
+    const time = now * 0.001
+    for (let i = 0; i < used; i++) {
+      const dot = pool[i]
+      const { sprite, x, y, weight, phase } = dot
+      if (reduced) dot.dx = dot.dy = dot.vx = dot.vy = 0
+      else spring(dot, x, y, cursor, dt)
+      const field = Math.min(1, (dot.dx * dot.dx + dot.dy * dot.dy) / 180)
+      const wave = reduced ? 0 : Math.sin(x * 0.031 + y * 0.022 - time * 1.8 + 0.45 * phase)
+      const drift = reduced ? 0 : Math.sin(time * 1.24 + phase)
+      const pulse = wave * 0.65 + drift * 0.35
+      sprite.x = x + dot.dx + wave * 0.84 + drift * 0.36
+      sprite.y = y + dot.dy + drift * 0.75 - wave * 0.49
+      const size = 0.88 + weight * 0.55 + pulse * 0.14 + field * 0.72
+      sprite.scaleX = sprite.scaleY = dot.d * size / 22
+      sprite.alpha = dot.alpha * Math.min(1, 0.65 + weight * 0.34 + pulse * 0.16 + field * 0.42)
+      const glow = Math.max(field, weight > 0.93 ? 0.55 : 0)
+      sprite.tint = ((23 - 21 * glow) << 16) | ((46 + 94 * glow) << 8) | (41 + 79 * glow)
+    }
+    app.render()
   }
   return {
     start(w: number, h: number) {
@@ -45,9 +76,10 @@ export async function particles(host: HTMLElement) {
       if (app.screen.width !== w || app.screen.height !== h) app.renderer.resize(w, h)
     },
     mark,
+    draw,
     end() {
-      for (let i = used; i < pool.length; i++) pool[i].alpha = 0
-      app.render()
+      for (let i = used; i < pool.length; i++) pool[i].sprite.alpha = 0
+      return used
     },
     dispose() {
       app.destroy(true, { children: true })

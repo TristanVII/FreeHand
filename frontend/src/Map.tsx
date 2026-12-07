@@ -58,7 +58,21 @@ export function MapView(props: Props) {
     let visible = latest.current.focus
     let previous = "",
       tree: Branch | undefined
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const motion = matchMedia("(prefers-reduced-motion: reduce)")
+    let reduced = motion.matches
+    let cursor: Point | null = null
+    let lastDraw = 0,
+      wakeUntil = 0,
+      dots = 0
+    function leave() {
+      cursor = null
+      wakeUntil = performance.now() + 750
+    }
+    function preference() {
+      reduced = motion.matches
+      leave()
+      schedule()
+    }
     function render() {
       if (!layer) return
       const { home } = latest.current
@@ -75,7 +89,7 @@ export function MapView(props: Props) {
         if (b.kind !== "group") {
           const show = cards < 100 ? labels * blend((size - 30) / 55) : 0
           const diameter = Math.min(7, 1.16 + size * 0.24)
-          if (show < 1) layer!.mark(x, y, diameter, alpha * (1 - show))
+          if (show < 1) layer!.mark(b, x, y, diameter, alpha * (1 - show))
           if (show > 0 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
             active.push({ b, x, y, opacity: alpha * show, size })
             cards++
@@ -113,7 +127,7 @@ export function MapView(props: Props) {
           placed.push(m)
         }
       }
-      layer.end()
+      dots = layer.end()
       last.current = active
       // Only changes in membership need a React render. Move existing labels directly during camera motion.
       const signature = active.map((m) => m.b.id).join("|")
@@ -132,6 +146,7 @@ export function MapView(props: Props) {
         latest.current.onZoom(percent, visible)
       }
     }
+    let dirty = true
     function tick(now: number) {
       frame = 0
       if (destination) {
@@ -163,10 +178,16 @@ export function MapView(props: Props) {
           glide = undefined
         }
       }
-      render()
-      if (destination || glide) schedule()
+      if (dirty) render()
+      if (dirty || now < wakeUntil || now - lastDraw >= 32) {
+        layer?.draw(now, (now - lastDraw) / 1000, cursor, reduced)
+        lastDraw = now
+      }
+      dirty = !!(destination || glide)
+      if (dirty || (dots && !reduced)) frame = requestAnimationFrame(tick)
     }
     function schedule() {
+      dirty = true
       if (!frame) frame = requestAnimationFrame(tick)
     }
     function stop() {
@@ -226,7 +247,14 @@ export function MapView(props: Props) {
     }
     function move(e: PointerEvent) {
       const p = touches.get(e.pointerId)
-      if (!p) return
+      if (!p) {
+        if (!reduced && e.pointerType !== "touch") {
+          cursor = { x: e.clientX, y: e.clientY }
+          wakeUntil = performance.now() + 750
+        }
+        return
+      }
+      leave()
       const x = e.clientX,
         y = e.clientY
       if (!moved && Math.hypot(x - origin.x, y - origin.y) < 4) return
@@ -276,6 +304,9 @@ export function MapView(props: Props) {
       schedule()
     }
     div.addEventListener("wheel", wheel, { passive: false })
+    div.addEventListener("pointerleave", leave)
+    window.addEventListener("blur", leave)
+    motion.addEventListener("change", preference)
     div.addEventListener("pointerdown", down)
     div.addEventListener("pointermove", move)
     div.addEventListener("pointerup", up)
@@ -301,6 +332,9 @@ export function MapView(props: Props) {
       cancelAnimationFrame(frame)
       window.removeEventListener("resize", resize)
       div.removeEventListener("wheel", wheel)
+      div.removeEventListener("pointerleave", leave)
+      window.removeEventListener("blur", leave)
+      motion.removeEventListener("change", preference)
       div.removeEventListener("pointerdown", down)
       div.removeEventListener("pointermove", move)
       div.removeEventListener("pointerup", up)
