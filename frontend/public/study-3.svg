@@ -1,0 +1,6 @@
+<svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="a" width="22" height="24" patternUnits="userSpaceOnUse">
+<path fill="#183234" d="M0 0h10v24H0z"/></pattern></defs>
+<rect width="500" height="380" fill="#d0e0cf"/>
+<circle cx="194" cy="174" r="143" fill="url(#a)"/>
+<circle cx="306" cy="207" r="143" fill="url(#a)" transform="rotate(60 306 207)"/></svg>

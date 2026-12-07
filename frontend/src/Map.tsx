@@ -1,0 +1,366 @@
+import { useEffect, useRef, useState, useLayoutEffect } from "react"
+import { BookOpen, Shapes, Lightbulb, Layers3, UserRound, Orbit, Folder, FileText, Image } from "lucide-react"
+import { type Branch, type Point, root } from "./model.ts"
+import { blend, fit, project, zoomAt, type Camera } from "./camera.ts"
+import { particles } from "./particles.ts"
+
+const icons = [Orbit, Lightbulb, Shapes, Layers3, UserRound, BookOpen]
+export function Icon({ node: b }: { node: Branch }) {
+  const Glyph =
+    b.kind === "image" ? Image : b.kind === "note" ? FileText : (icons[Number(b.id.slice(1))] ?? Folder)
+  return <Glyph size={16} strokeWidth={1.75} />
+}
+type Marker = { b: Branch; x: number; y: number; opacity: number; size: number }
+type Props = {
+  home: Branch
+  focus: Branch
+  revision: number
+  locate?: Branch
+  open: (b: Branch) => void
+  menu: (b: Branch) => void
+  onZoom: (percent: number, b: Branch) => void
+  api: { current: ((factor: number) => void) | null }
+}
+export function MapView(props: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const latest = useRef(props)
+  latest.current = props
+  const go = useRef<((target: Branch) => void) | null>(null)
+  const [markers, setMarkers] = useState<Marker[]>([])
+  const labels = useRef(new Map<string, HTMLButtonElement>())
+  const last = useRef<Marker[]>([])
+  const [error, setError] = useState(false)
+  function position() {
+    for (const m of last.current) {
+      const el = labels.current.get(m.b.id)
+      if (!el) continue
+      const scale = m.b.kind === "group" ? 1 : Math.min(1.4, m.size / 170)
+      el.style.transform =
+        "translate3d(" + m.x + "px," + m.y + "px,0) translate(-50%,-50%) scale(" + scale + ")"
+      el.style.opacity = String(m.opacity)
+      el.style.pointerEvents = m.opacity > 0.42 ? "auto" : "none"
+      el.tabIndex = m.opacity > 0.42 ? 0 : -1
+    }
+  }
+  useLayoutEffect(position, [markers])
+  useEffect(() => {
+    const div = host.current!
+    let closed = false,
+      frame = 0
+    let layer: Awaited<ReturnType<typeof particles>> | undefined
+    let w = innerWidth,
+      h = innerHeight
+    let cam = fit(latest.current.focus, w, h)
+    let destination: Camera | undefined
+    let glide: Camera | undefined
+    let start = 0,
+      initial = cam
+    let visible = latest.current.focus
+    let previous = "",
+      tree: Branch | undefined
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    function render() {
+      if (!layer) return
+      const { home } = latest.current
+      const base = fit(home, w, h).zoom
+      const active: Marker[] = []
+      layer.start(w, h)
+      let closest = home,
+        best = Infinity,
+        cards = 0
+      function visit(b: Branch, alpha: number) {
+        const { x, y } = project(b, cam, w, h)
+        const size = b.size * cam.zoom
+        if (alpha < 0.01 || x < -size || x > w + size || y < -size || y > h + size) return
+        if (b.kind !== "group") {
+          const show = blend((size - 30) / 55)
+          if (show < 1 || cards >= 100) layer!.mark(x, y, Math.min(8, size * 0.32), alpha * 0.65)
+          if (show > 0 && alpha > 0.06 && cards < 100 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
+            active.push({ b, x, y, opacity: alpha * show, size })
+            cards++
+          }
+          return
+        }
+        const relative = size / Math.min(w / 1.2, (h - 108) / 0.92)
+        const ratio =
+          b.parent === root ? Math.min(0.82 * relative, (cam.zoom / base - 0.95) * 0.95) : relative * 0.8
+        const dist = Math.hypot((x - w / 2) / size, (y - h / 2) / size)
+        const fade = blend((ratio - 0.39) / 0.28)
+        const unrelated = blend((dist - 0.56) / 0.28) * blend((ratio - 0.4) / 0.23)
+        alpha *= 1 - unrelated * 0.94
+        if (ratio > (visible.id === b.id ? 0.49 : 0.54) && dist < 0.65 && size * (0.5 + dist) < best) {
+          closest = b
+          best = size * (0.5 + dist)
+        }
+        const opacity = alpha * (1 - fade)
+        if (opacity > 0.005) {
+          layer!.draw(b, x, y, size, opacity)
+          if (size > 48 && active.length < 150 && opacity > 0.08) active.push({ b, x, y, size, opacity })
+        }
+        if (fade > 0 && unrelated < 0.98) {
+          if (!b.children.length && opacity <= 0.08) {
+            active.push({ b, x, y, size, opacity: alpha * fade })
+          }
+          for (const child of b.children) visit(child, alpha * fade)
+        }
+      }
+      for (const b of home.children) visit(b, 1)
+      if (w < 750) {
+        const placed: Marker[] = []
+        for (const m of active) {
+          if (m.b.kind !== "group" || m.opacity < 0.42 || m.x < 0 || m.x > w) continue
+          const width = Math.min(w * 0.44, 62 + m.b.title.length * 6.5)
+          m.x = Math.max(width / 2 + 4, Math.min(w - width / 2 - 4, m.x))
+          for (const p of placed) {
+            const span = (width + Math.min(w * 0.44, 62 + p.b.title.length * 6.5)) / 2
+            if (Math.abs(p.x - m.x) < span && Math.abs(p.y - m.y) < 34) m.y = p.y + (m.y >= p.y ? 35 : -35)
+          }
+          placed.push(m)
+        }
+      }
+      layer.end()
+      last.current = active
+      // Only changes in membership need a React render. Move existing labels directly during camera motion.
+      const signature = active.map((m) => m.b.id).join("|")
+      if (signature !== previous || tree !== home) {
+        tree = home
+        previous = signature
+        setMarkers(active)
+      }
+      position()
+      visible = closest
+      const percent = Math.round((cam.zoom / base) * 100)
+      const output = div.dataset.zoom
+      if (output !== String(percent) || div.dataset.focus !== visible.id) {
+        div.dataset.zoom = String(percent)
+        div.dataset.focus = visible.id
+        latest.current.onZoom(percent, visible)
+      }
+    }
+    function tick(now: number) {
+      frame = 0
+      if (destination) {
+        const t = blend((now - start) / 710)
+        const zoom = initial.zoom * (destination.zoom / initial.zoom) ** t
+        // Interpolate in inverse zoom so the destination follows a straight line on screen.
+        const progress =
+          initial.zoom === destination.zoom
+            ? t
+            : (1 / zoom - 1 / initial.zoom) / (1 / destination.zoom - 1 / initial.zoom)
+        cam = {
+          zoom,
+          x: initial.x + (destination.x - initial.x) * progress,
+          y: initial.y + (destination.y - initial.y) * progress,
+        }
+        if (t >= 1) {
+          cam = destination
+          destination = undefined
+        }
+      } else if (glide) {
+        const a = 0.32
+        cam = {
+          zoom: cam.zoom + (glide.zoom - cam.zoom) * a,
+          x: cam.x + (glide.x - cam.x) * a,
+          y: cam.y + (glide.y - cam.y) * a,
+        }
+        if (Math.abs(glide.zoom / cam.zoom - 1) < 0.001) {
+          cam = glide
+          glide = undefined
+        }
+      }
+      render()
+      if (destination || glide) schedule()
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+    function stop() {
+      destination = undefined
+      glide = undefined
+    }
+    go.current = (b) => {
+      stop()
+      initial = cam
+      start = performance.now()
+      destination = fit(b, w, h)
+      const item = latest.current.locate
+      if (item && item.parent === b.id) {
+        destination = { x: item.x, y: item.y, zoom: Math.max(destination.zoom, 196 / item.size) }
+      }
+      if (reduced || (cam.zoom === destination.zoom && cam.x === destination.x && cam.y === destination.y)) {
+        cam = destination
+        stop()
+      }
+      schedule()
+    }
+    function zoom(factor: number, x = w / 2, y = h / 2) {
+      destination = undefined
+      const base = fit(latest.current.home, w, h).zoom
+      glide = zoomAt(glide ?? cam, { x: x - w / 2, y: y - h / 2 }, factor, base * 0.4, 1e12)
+      if (reduced) {
+        cam = glide
+        stop()
+      }
+      schedule()
+    }
+    props.api.current = zoom
+    function wheel(e: WheelEvent) {
+      e.preventDefault()
+      if (!e.ctrlKey && (e.deltaX || e.shiftKey || (!e.deltaMode && Math.abs(e.deltaY) < 40))) {
+        stop()
+        cam.x += (e.shiftKey ? e.deltaY : e.deltaX) / cam.zoom
+        cam.y += (e.shiftKey ? 0 : e.deltaY) / cam.zoom
+        schedule()
+      } else
+        zoom(
+          Math.exp(-Math.max(-1, Math.min(1, e.deltaY * (e.ctrlKey ? 0.012 : 0.002)))),
+          e.clientX,
+          e.clientY,
+        )
+    }
+    const touches = new Map<number, Point>()
+    let moved = false,
+      origin: Point = { x: 0, y: 0 }
+    function down(e: PointerEvent) {
+      if (e.button !== 0) return
+      stop()
+      origin = { x: e.clientX, y: e.clientY }
+      if (!touches.size) moved = false
+      touches.set(e.pointerId, origin)
+      if (!(e.target as HTMLElement).closest("button")) div.setPointerCapture(e.pointerId)
+    }
+    function move(e: PointerEvent) {
+      const p = touches.get(e.pointerId)
+      if (!p) return
+      const x = e.clientX,
+        y = e.clientY
+      if (!moved && Math.hypot(x - origin.x, y - origin.y) < 4) return
+      moved = true
+      div.setPointerCapture(e.pointerId)
+      div.classList.add("dragging")
+      const other = [...touches].find(([id]) => id !== e.pointerId)?.[1]
+      if (other) {
+        const ratio =
+          Math.hypot(other.x - x, other.y - y) / Math.max(1, Math.hypot(other.x - p.x, other.y - p.y))
+        cam = zoomAt(
+          cam,
+          { x: (p.x + other.x - w) / 2, y: (p.y + other.y - h) / 2 },
+          ratio,
+          fit(latest.current.home, w, h).zoom * 0.4,
+          1e12,
+        )
+      }
+      cam.x -= (x - p.x) / cam.zoom / (other ? 2 : 1)
+      cam.y -= (y - p.y) / cam.zoom / (other ? 2 : 1)
+      touches.set(e.pointerId, { x, y })
+      schedule()
+    }
+    function up(e: PointerEvent) {
+      touches.delete(e.pointerId)
+      if (!touches.size) div.classList.remove("dragging")
+    }
+    function hit(e: MouseEvent) {
+      if (moved && e.detail) {
+        e.stopPropagation()
+        return
+      }
+      if ((e.target as HTMLElement).closest("button")) return
+      const m = last.current.find(
+        (m) =>
+          m.b.kind === "group" &&
+          m.opacity > 0.48 &&
+          Math.hypot(e.clientX - m.x, (e.clientY - m.y) * 1.3) < m.size * 0.46,
+      )
+      if (m) latest.current.open(m.b)
+    }
+    function resize() {
+      w = innerWidth
+      h = innerHeight
+      stop()
+      cam = fit(latest.current.focus, w, h)
+      schedule()
+    }
+    div.addEventListener("wheel", wheel, { passive: false })
+    div.addEventListener("pointerdown", down)
+    div.addEventListener("pointermove", move)
+    div.addEventListener("pointerup", up)
+    div.addEventListener("pointercancel", up)
+    div.addEventListener("click", hit, true)
+    window.addEventListener("resize", resize)
+    particles(div)
+      .then((result) => {
+        if (closed) {
+          result.dispose()
+          return
+        }
+        layer = result
+        schedule()
+      })
+      .catch((err) => {
+        console.error(err)
+        setError(true)
+      })
+    return () => {
+      closed = true
+      layer?.dispose()
+      cancelAnimationFrame(frame)
+      window.removeEventListener("resize", resize)
+      div.removeEventListener("wheel", wheel)
+      div.removeEventListener("pointerdown", down)
+      div.removeEventListener("pointermove", move)
+      div.removeEventListener("pointerup", up)
+      div.removeEventListener("pointercancel", up)
+      div.removeEventListener("click", hit, true)
+    }
+  }, [])
+  useEffect(() => {
+    go.current?.(props.focus)
+  }, [props.revision])
+  return (
+    <div ref={host} className="surface" aria-label="Spatial memory map">
+      {error && (
+        <p className="failure">
+          Enable hardware acceleration to view the map. Your nodes are available in Outline.
+        </p>
+      )}
+      {markers.map(({ b }) => {
+        const group = b.kind === "group"
+        return (
+          <button
+            key={b.id}
+            ref={(el) => {
+              if (el) labels.current.set(b.id, el)
+              else labels.current.delete(b.id)
+            }}
+            className={group ? "marker" : "card"}
+            onClick={() => props.open(b)}
+            onContextMenu={(e) => {
+              e.preventDefault()
+              props.menu(b)
+            }}
+          >
+            {group ? (
+              <>
+                <Icon node={b} />
+                <strong>{b.title}</strong>
+                <small>{b.count.toLocaleString("en-US")}</small>
+              </>
+            ) : (
+              <>
+                {b.image ? (
+                  <img draggable={false} src={b.image} alt="" />
+                ) : (
+                  <>
+                    <Icon node={b} />
+                    <p>{b.body}</p>
+                  </>
+                )}
+                <strong>{b.title}</strong>
+              </>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}

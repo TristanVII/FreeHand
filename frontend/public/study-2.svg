@@ -1,0 +1,7 @@
+<svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="a" cx=".3" cy=".2" r=".8"><stop stop-color="#ebf7ed"/>
+<stop offset=".55" stop-color="#7b9da5"/><stop offset="1" stop-color="#0c1821"/></radialGradient></defs>
+<rect width="500" height="380" fill="#11202c"/>
+<circle cx="250" cy="190" r="129" fill="url(#a)"/>
+<ellipse cx="250" cy="190" rx="235" ry="32" transform="rotate(-28 250 190)" stroke="#c7e7e8" fill="none"/>
+</svg>

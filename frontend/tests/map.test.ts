@@ -1,0 +1,46 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { layout, pathTo, seed, removeTree, root, type Entry } from "../src/model.ts"
+import { fit, project, zoomAt } from "../src/camera.ts"
+
+test("sample groups are deterministic and contain at least ten thousand memories", () => {
+  const data = seed(),
+    a = layout(data, {}),
+    b = layout(data, {})
+  assert.ok(a.home.count >= 10000)
+  assert.equal(a.home.children.length, 6)
+  assert.equal(a.nodes.size, data.length + 1)
+  for (const item of a.nodes.values()) {
+    assert.equal(item.x, b.nodes.get(item.id)?.x)
+    assert.equal(item.y, b.nodes.get(item.id)?.y)
+    assert.ok(Number.isFinite(item.size) && item.size > 0)
+  }
+})
+test("nested edits, subtree deletion and undo keep the rest of the map intact", () => {
+  function entry(id: string, parent: string, kind: Entry["kind"]): Entry {
+    return { id, title: id, parent, kind, body: "" }
+  }
+  const edits = {
+    a: entry("a", root, "group"),
+    b: entry("b", "a", "group"),
+    c: entry("c", "b", "image"),
+    d: entry("d", "a", "note"),
+  }
+  const { nodes, home } = layout([], edits)
+  assert.equal(home.count, 2)
+  assert.deepEqual(
+    pathTo(nodes.get("c")!, nodes).map((b) => b.id),
+    [root, "a", "b", "c"],
+  )
+  const after = layout([], removeTree(edits, nodes.get("b")!))
+  assert.equal(after.home.count, 1)
+  assert.deepEqual([...after.nodes.keys()], [root, "a", "d"])
+  assert.equal(layout([], edits).home.count, 2)
+})
+test("camera keeps the point under the pointer still across zoom", () => {
+  const c = fit(layout(seed(), {}).home, 1280, 800)
+  const b = { x: 34, y: 113 }
+  const p = project(b, c, 1280, 800)
+  const next = zoomAt(c, { x: p.x - 640, y: p.y - 400 }, 3, 0.1, 100)
+  assert.deepEqual(project(b, next, 1280, 800), p)
+})
