@@ -73,6 +73,21 @@ try {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   assert.equal(await level(), maximum)
   await assertCenter()
+  // Small scrolls at the zoom limit must not turn into vertical pans.
+  const atLimit = await focused.boundingBox()
+  const gentle = async (deltaY) => {
+    await page.locator(".surface").evaluate(async (el, deltaY) => {
+      el.dispatchEvent(new WheelEvent("wheel", { deltaX: 0.5, deltaY, clientX: 680, clientY: 410 }))
+      await new Promise(requestAnimationFrame)
+    }, deltaY)
+  }
+  await gentle(-8)
+  assert.deepEqual(await focused.boundingBox(), atLimit)
+  await gentle(8)
+  assert.ok(Number(await level()) < Number(maximum))
+  await gentle(-8)
+  assert.equal(await level(), maximum)
+  assert.deepEqual(await focused.boundingBox(), atLimit)
   // With motion enabled, moving across a card must not pull it away from its map position.
   await page.emulateMedia({ reducedMotion: "no-preference" })
   for (const button of await page.locator(".brand button").all()) {

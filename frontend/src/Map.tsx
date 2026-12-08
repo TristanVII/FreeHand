@@ -257,7 +257,8 @@ export function MapView(props: Props) {
     function wheel(e: WheelEvent) {
       e.preventDefault()
       if (!reduced) cursor = { x: e.clientX, y: e.clientY }
-      if (!e.ctrlKey && (e.deltaX || e.shiftKey || (!e.deltaMode && Math.abs(e.deltaY) < 40))) {
+      // A gentle vertical scroll is still zoom, even with slight sideways trackpad drift.
+      if (!e.ctrlKey && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
         stop()
         cam.x += (e.shiftKey ? e.deltaY : e.deltaX) / cam.zoom
         cam.y += (e.shiftKey ? 0 : e.deltaY) / cam.zoom
