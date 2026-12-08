@@ -19,7 +19,6 @@ import {
   Move,
   MousePointer2,
   Network,
-  Orbit,
   ListTree,
   Ellipsis,
   Pencil,
@@ -274,9 +273,8 @@ function App({ saved }: { saved: Edits }) {
         }}
       />
       <nav className="pages" aria-label="Pages">
-        <button aria-current="page" aria-label="Memory map" onClick={() => navigate(root)}>
-          <Orbit aria-hidden="true" />
-          <span aria-hidden="true">Memory map</span>
+        <button aria-current="page" onClick={() => navigate(root)}>
+          Memory map
         </button>
       </nav>
       <header>

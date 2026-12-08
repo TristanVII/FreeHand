@@ -147,45 +147,25 @@ footer > * {
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 7px;
-  border-radius: 40px;
-  border: 1px solid #ffffffed;
-  background: #ffffff69;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 6px 22px #51402a18, inset 0 0 0 2px #ffffff38;
+  gap: 8px;
 }
 .pages button {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #ffffff52;
+  backdrop-filter: blur(12px);
+  color: #191d20;
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: -0.035em;
 }
 .pages button[aria-current="page"] {
-  color: white;
-  background: radial-gradient(circle at 32% 18%, #494844, #232320 75%);
-  box-shadow: 0 2px 6px #32291c38, inset 0 1px 1px #ffffff40;
+  border-color: #e6af7d;
 }
-.pages .lucide {
-  width: 23px;
-  height: 23px;
-  stroke-width: 1.5;
-}
-.pages span {
-  position: absolute;
-  left: calc(100% + 16px);
-  padding: 8px 12px;
-  border-radius: 9px;
-  background: #fffefbf5;
-  color: #282722;
-  box-shadow: var(--shadow);
-  font-size: 12px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 160ms;
-}
-.pages button:is(:hover, :focus-visible) span {
-  opacity: 1;
+.pages button:hover:enabled {
+  background: #ffffffb3;
 }
 .up {
   display: none;
@@ -736,15 +716,14 @@ aside button:hover:enabled {
 }
 @media (max-width: 720px) {
   .pages {
-    top: auto;
-    bottom: 72px;
+    top: 66px;
+    left: 14px;
     transform: none;
-    left: 8px;
-    padding: 4px;
   }
   .pages button {
-    width: 38px;
-    height: 38px;
+    height: 34px;
+    padding: 0 15px;
+    font-size: 13px;
   }
   header,
   footer {
@@ -842,7 +821,7 @@ aside button:hover:enabled {
   .segmented {
     position: absolute;
     bottom: 88px;
-    left: 50px;
+    left: 0;
   }
   .hints svg {
     display: none;
