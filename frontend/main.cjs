@@ -8,7 +8,7 @@ function open() {
     height: 930,
     minWidth: 660,
     minHeight: 500,
-    backgroundColor: "#faf7f2",
+    backgroundColor: "#e1d8db",
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   })
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }))
