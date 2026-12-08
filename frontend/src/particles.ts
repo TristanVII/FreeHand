@@ -18,7 +18,7 @@ function orbTexture() {
   ctx.bezierCurveTo(0.96, 0.7, 0.51, 1.06, -0.03, 0.98)
   ctx.bezierCurveTo(-0.6, 0.92, -0.96, 0.51, -1, -0.08)
   ctx.clip()
-  ctx.fillStyle = "#a0a9aeac"
+  ctx.fillStyle = "#a5a5a5ac"
   ctx.fillRect(-1, -1, 2, 2)
 
   function wash(x: number, y: number, spread: number, color: string) {
@@ -28,14 +28,14 @@ function orbTexture() {
     ctx.fillStyle = gradient
     ctx.fillRect(-1, -1, 2, 2)
   }
-  wash(-0.38, -0.43, 1.32, "#f8faf6dc")
-  wash(-0.38, 0.05, 0.66, "#94efd4e8")
-  wash(0.34, 0.32, 0.62, "#a8d1ffed")
-  wash(0.02, 0.63, 0.41, "#ffc0d7e8")
-  wash(0.32, -0.49, 0.52, "#c5b7f7e0")
-  wash(-0.05, -0.71, 0.52, "#ffd0bde6")
-  wash(0.1, -0.53, 0.35, "#fff4f8cf")
-  wash(-0.03, -0.06, 0.56, "#c9f5ffcc")
+  wash(-0.38, -0.43, 1.32, "#fafafadc")
+  wash(-0.38, 0.05, 0.66, "#f5f5f5e8")
+  wash(0.34, 0.32, 0.62, "#dcdcdced")
+  wash(0.02, 0.63, 0.41, "#f8f8f8e8")
+  wash(0.32, -0.49, 0.52, "#e1e1e1e0")
+  wash(-0.05, -0.71, 0.52, "#f2f2f2e6")
+  wash(0.1, -0.53, 0.35, "#ffffffcf")
+  wash(-0.03, -0.06, 0.56, "#ffffffcc")
   const source = new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, mipmapFilter: "nearest" })
   return new Texture({ source })
 }
