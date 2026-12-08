@@ -103,26 +103,23 @@ try {
     const css = getComputedStyle(el)
     return [css.backgroundColor, css.color, css.translate, css.borderColor, css.borderRadius, css.height, css.font]
   })
-  const borderMoves = (target = border) => target.evaluate(async (canvas) => {
-    const shader = canvas.parentElement.paperShaderMount
-    await new Promise(requestAnimationFrame)
-    const frame = shader.getCurrentFrame()
-    await new Promise(requestAnimationFrame)
-    return shader.getCurrentFrame() !== frame
+  const turn = (target) => target.evaluate(async (canvas) => {
+    const rim = canvas.parentElement
+    await Promise.all(rim.getAnimations().map((a) => a.finished))
+    return getComputedStyle(rim).getPropertyValue("--action-turn")
   })
-  assert.equal(await borderMoves(), false)
   const idle = await tabStyle()
+  assert.equal(await turn(border), "0deg")
   await tab.hover()
-  await tab.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  assert.equal(await turn(border), "180deg")
   assert.deepEqual(await tabStyle(), idle)
-  assert.equal(await borderMoves(), true)
-  assert.equal(await borderMoves(newBorder), false)
+  assert.equal(await turn(newBorder), "0deg")
   await newNode.hover()
+  assert.equal(await turn(newBorder), "180deg")
+  assert.equal(await turn(border), "0deg")
   assert.deepEqual(await tabStyle(newNode), idle)
-  assert.equal(await borderMoves(), false)
-  assert.equal(await borderMoves(newBorder), true)
   await page.mouse.move(680, 410)
-  assert.equal(await borderMoves(newBorder), false)
+  assert.equal(await turn(newBorder), "0deg")
   for (const button of await page.locator(".brand button:visible").all()) {
     await button.hover({ position: { x: 6, y: 8 } })
     assert.equal(await button.evaluate((el) => getComputedStyle(el).translate), "none")
@@ -168,8 +165,17 @@ try {
   assert.equal(await mapPage.getAttribute("aria-current"), "page")
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("button", { name: "Projects" }).click()
   await crumb("Projects")
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await border.waitFor()
   await mapPage.click()
+  const spin = await border.evaluate(async (canvas) => {
+    const animation = canvas.parentElement.getAnimations().find((a) => a.effect.getTiming().duration === 1100)
+    await animation.finished
+    return animation.effect.getKeyframes().map((frame) => frame["--action-spin"])
+  })
+  assert.deepEqual(spin, ["0deg", "360deg"])
   await crumb("Memory map")
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await page.keyboard.press("Home")
   await crumb("Memory map")
   await click("New node")

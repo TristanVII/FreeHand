@@ -35,9 +35,8 @@ const number = (n: number) => n.toLocaleString("en-US")
 const storageKey = "freehand-memory-v1"
 type Panel = "search" | "new" | "edit" | "view" | "delete" | "outline" | "path" | null
 const kinds = { group: Folder, note: FileText, image: Image }
-function ActionButton({ children, ...props }: ComponentProps<"button">) {
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
+function ActionButton({ children, onClick, ...props }: ComponentProps<"button">) {
+  const spin = useRef<Animation | null>(null)
   const [animate, setAnimate] = useState(false)
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: no-preference)")
@@ -50,10 +49,17 @@ function ActionButton({ children, ...props }: ComponentProps<"button">) {
     <div className="action-button">
       <button
         {...props}
-        onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
-        onPointerLeave={() => setHovered(false)}
-        onFocus={(e) => setFocused(e.currentTarget.matches(":focus-visible"))}
-        onBlur={() => setFocused(false)}
+        onClick={(event) => {
+          const border = event.currentTarget.nextElementSibling
+          if (border) {
+            spin.current?.cancel()
+            spin.current = border.animate(
+              [{ "--action-spin": "0deg" }, { "--action-spin": "360deg" }],
+              { duration: 1100, easing: "linear" },
+            )
+          }
+          onClick?.(event)
+        }}
       >
         {children}
       </button>
@@ -61,7 +67,7 @@ function ActionButton({ children, ...props }: ComponentProps<"button">) {
         <PulsingBorder
           aria-hidden="true"
           className="action-border"
-          colors={["#bd8754", "#fffefa", "#e6af7d"]}
+          colors={["#976438", "#e6af7d", "#bd8754"]}
           colorBack="#00000000"
           scale={1}
           roundness={1}
@@ -71,9 +77,9 @@ function ActionButton({ children, ...props }: ComponentProps<"button">) {
           bloom={0.025}
           smoke={0}
           spots={3}
-          spotSize={0.55}
+          spotSize={1}
           pulse={0.12}
-          speed={!props.disabled && (hovered || focused) ? 0.9 : 0}
+          speed={0}
           minPixelRatio={4}
           maxPixelCount={32000}
         />

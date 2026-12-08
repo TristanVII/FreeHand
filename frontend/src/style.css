@@ -176,12 +176,27 @@ footer > * {
   display: inline-flex;
   position: relative;
 }
+@property --action-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --action-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .action-border {
+  mask-image: linear-gradient(calc(90deg + var(--action-turn) + var(--action-spin)), black, transparent);
+  transition: --action-turn 240ms linear;
   position: absolute;
   overflow: hidden;
   border-radius: 999px;
   inset: 0;
   pointer-events: none;
+}
+.action-button button:enabled:is(:hover, :focus-visible) + .action-border {
+  --action-turn: 180deg;
 }
 .action-button button {
   height: 42px;
@@ -196,7 +211,7 @@ footer > * {
   letter-spacing: -0.035em;
 }
 .action-button:has([data-paper-shader]) button {
-  border-color: #e6af7d55;
+  border-color: var(--ivory);
 }
 .up {
   display: none;

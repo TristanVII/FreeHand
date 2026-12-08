@@ -63,7 +63,8 @@ Use a 1.55 line height for excerpts. Truncate long navigation labels before they
 ## Motion and checks
 
 Use one [Paper Pulsing Border](https://shaders.paper.design/pulsing-border) per `ActionButton`.
-Animate the amber, bronze and ivory border on hover or visible keyboard focus. Pause it at rest.
+Turn the bronze-to-ivory gradient 180° in 240 ms on hover or visible keyboard focus. Reverse on exit.
+Activation adds one full turn in 1.1 seconds. Keep the Paper texture still between interactions.
 Keep the shader canvas inside the pill and outside the hit area.
 Use the static amber border for reduced motion. Keep the regular cursor and a visible 2 px keyboard focus ring.
 
