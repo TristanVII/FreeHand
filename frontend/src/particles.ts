@@ -18,7 +18,8 @@ export async function particles(host: HTMLElement) {
   dot.width = dot.height = 64
   const ctx = dot.getContext("2d")!
   const ring = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
-  ring.addColorStop(0, "#ffffff55")
+  ring.addColorStop(0, "#343434ff")
+  ring.addColorStop(0.12, "#555555cc")
   ring.addColorStop(0.22, "#ffffff88")
   ring.addColorStop(0.31, "#ffffffff")
   ring.addColorStop(0.38, "#ffffffed")

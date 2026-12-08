@@ -55,7 +55,7 @@ export function spring(s: Spring, x: number, y: number, from: Point | null, to: 
 }
 
 // Interpolate each channel separately so the rim passes smoothly through the warm colors.
-const palette = [0x163832, 0x537d39, 0xc59313, 0xe65032]
+const palette = [0x292a2c, 0x777572, 0xbba688, 0xfffdf8]
 
 export function pulseTint(glow: number) {
   if (glow === 0) return palette[0]

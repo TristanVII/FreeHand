@@ -105,8 +105,8 @@ test("a dot clears the new cursor position after a direct crossing", () => {
   assert.ok(s.dx < -20)
 })
 
-test("particle light blends from deep green through gold to coral", () => {
-  assert.equal(pulseTint(0), 0x163832)
-  assert.equal(pulseTint(0.5), 0x8c8826)
-  assert.equal(pulseTint(1), 0xe65032)
+test("particle light blends from graphite through beige to warm white", () => {
+  assert.equal(pulseTint(0), 0x292a2c)
+  assert.equal(pulseTint(0.5), 0x998e7d)
+  assert.equal(pulseTint(1), 0xfffdf8)
 })
