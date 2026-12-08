@@ -103,19 +103,19 @@ export function MapView(props: Props) {
       if (tree && tree !== home) limit = zoomLimit(home, w, h)
       const active: Marker[] = []
       layer.start(w, h)
-      const cards: Marker[] = []
+      const cards: (Marker & { parent: Branch })[] = []
       let closest = home,
         best = Infinity
-      function visit(b: Branch, alpha: number, labels: number) {
+      function visit(b: Branch, alpha: number, labels: number, parent = home) {
         const { x, y } = project(b, cam, w, h)
         const size = b.size * cam.zoom
         if (alpha < 0.01 || x < -size || x > w + size || y < -size || y > h + size) return
         if (b.kind !== "group") {
           const show = labels * blend((size - 30) / 55)
           const diameter = Math.min(7, 1.16 + size * 0.24)
-          if (show < 1) layer!.mark(b, x, y, diameter, alpha * (1 - show))
+          if (show < 1) layer!.mark(b, parent, x, y, diameter, alpha * (1 - show))
           if (show > 0 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
-            cards.push({ b, x, y, opacity: alpha * show, size })
+            cards.push({ b, parent, x, y, opacity: alpha * show, size })
           }
           return
         }
@@ -134,14 +134,14 @@ export function MapView(props: Props) {
         }
         const opacity = labels * alpha * (b.children.length ? 1 - fade : 1)
         if (size > 48 && active.length < 150 && opacity > 0.08) active.push({ b, x, y, size, opacity })
-        for (const child of b.children) visit(child, alpha, labels * fade * (1 - unrelated))
+        for (const child of b.children) visit(child, alpha, labels * fade * (1 - unrelated), b)
       }
       for (const b of home.children) visit(b, 1, 1)
       // Keep central cards when more previews are in range than the DOM budget permits.
       if (cards.length > 100) {
         const distance = (m: Marker) => (m.x - w / 2) ** 2 + (m.y - h / 2) ** 2
         cards.sort((a, b) => distance(a) - distance(b))
-        for (const m of cards.splice(100)) layer.mark(m.b, m.x, m.y, 7, m.opacity)
+        for (const m of cards.splice(100)) layer.mark(m.b, m.parent, m.x, m.y, 7, m.opacity)
       }
       active.push(...cards)
       if (w < 750) {
