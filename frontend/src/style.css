@@ -295,11 +295,59 @@ footer > * {
 .card[tabindex="0"] .memory {
   pointer-events: auto;
 }
-.focused .memory {
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.card.focused .memory {
+  position: relative;
+  overflow: visible;
+  background: white;
   box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 3px #a5957c99,
+    0 0 0 1px #ffffffb3,
+    0 5px 18px #44372636,
     0 14px 40px #37302621;
+}
+.focused .memory img {
+  border-radius: 12px 12px 0 0;
+}
+.focused .memory::before,
+.focused .memory::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -5px;
+  border-radius: 17px;
+}
+.focused .memory::after {
+  padding: 4px;
+  background: repeating-conic-gradient(from var(--rim-angle), #ffffff0a, #fff 26deg, #ffffff30 62deg, #ffffff0a 90deg);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focused .memory::after {
+    animation: rim-orbit 14s linear infinite;
+  }
+  .focused .memory::before {
+    animation: rim-pulse 2.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes rim-orbit {
+  to {
+    --rim-angle: 360deg;
+  }
+}
+@keyframes rim-pulse {
+  from {
+    opacity: 0.55;
+    box-shadow: 0 0 7px 1px #fff9;
+  }
+  to {
+    opacity: 1;
+    box-shadow: 0 0 18px 5px #fff;
+  }
 }
 .note-heading {
   display: flex;
