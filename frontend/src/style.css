@@ -23,9 +23,9 @@ canvas {
 }
 #root {
   background:
-    radial-gradient(ellipse at 49% 100%, #f5f9f8, transparent 74%),
-    radial-gradient(ellipse at 14% 40%, #e7eeec, transparent 62%),
-    #d6dcdc;
+    radial-gradient(ellipse 65% 78% at 38% 43%, #e6dacb 0%, transparent 100%),
+    radial-gradient(ellipse 60% 84% at 84% 68%, #ede4d8 0%, transparent 100%),
+    #fff;
 }
 #root:before {
   content: "";
