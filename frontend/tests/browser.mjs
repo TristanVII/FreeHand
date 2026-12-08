@@ -135,10 +135,12 @@ try {
   assert.deepEqual(await tabStyle(newNode), idle)
   await page.mouse.move(680, 410)
   assert.equal(await turn(newBorder), "0deg")
-  for (const button of await page.locator(".brand button:visible").all()) {
+  const stationary = page.locator(".brand button:visible, .find, .segmented button, .zoom button:enabled")
+  for (const button of await stationary.all()) {
+    const bounds = await button.boundingBox()
     await button.hover({ position: { x: 6, y: 8 } })
     assert.equal(await button.evaluate((el) => getComputedStyle(el).translate), "none")
-    assert.equal(await button.evaluate((el) => el.style.getPropertyValue("--pull-x")), "")
+    assert.deepEqual(await button.boundingBox(), bounds)
   }
   const preview = focused.locator(".memory")
   const rim = (el) => ["::before", "::after"].map((part) => getComputedStyle(el, part).animationName)

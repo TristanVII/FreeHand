@@ -1,7 +1,7 @@
 # Freehand frontend style guide
 
-Keep the map visually quiet. Use dark, precise marks on warm white glass. Let the current page and the
-focused memory be the two places where light moves. Keep navigation stable under the pointer.
+Keep the map visually quiet. Use dark, precise marks on warm white glass. Keep controls and map labels
+stationary on hover. Use color, shadow or border animation for feedback. Only particles repel the pointer.
 
 ## Palette
 

@@ -203,20 +203,6 @@ function App({ saved }: { saved: Edits }) {
     return () => clearTimeout(timer)
   }, [undo])
   useEffect(() => {
-    function magnet(e: PointerEvent) {
-      if (e.buttons || e.pointerType === "touch") return
-      const button = e.target instanceof Element && e.target.closest<HTMLButtonElement>("button:enabled")
-      if (!button || button.matches(".card, nav button, .action-button button")) return
-      const rect = button.getBoundingClientRect()
-      const x = (e.clientX - rect.left) / rect.width - 0.5
-      const y = (e.clientY - rect.top) / rect.height - 0.5
-      button.style.setProperty("--pull-x", x * 7 + "px")
-      button.style.setProperty("--pull-y", y * 5 + "px")
-    }
-    window.addEventListener("pointermove", magnet)
-    return () => window.removeEventListener("pointermove", magnet)
-  }, [])
-  useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (busy) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
