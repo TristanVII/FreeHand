@@ -1,6 +1,6 @@
 import { Application, Texture, Particle, ParticleContainer } from "pixi.js"
 import { random, type Branch, type Point } from "./model.ts"
-import { pulseTint, spring } from "./motion.ts"
+import { spring } from "./motion.ts"
 
 export async function particles(host: HTMLElement) {
   const app = new Application()
@@ -14,20 +14,12 @@ export async function particles(host: HTMLElement) {
   })
   host.prepend(app.canvas)
   const dot = document.createElement("canvas")
-  // Share one soft ring across the entire map, including the bloom outside its rim.
-  dot.width = dot.height = 64
+  dot.width = dot.height = 16
   const ctx = dot.getContext("2d")!
-  const ring = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
-  ring.addColorStop(0, "#343434ff")
-  ring.addColorStop(0.12, "#555555cc")
-  ring.addColorStop(0.22, "#ffffff88")
-  ring.addColorStop(0.31, "#ffffffff")
-  ring.addColorStop(0.38, "#ffffffed")
-  ring.addColorStop(0.45, "#ffffff36")
-  ring.addColorStop(0.65, "#ffffff0d")
-  ring.addColorStop(1, "#ffffff00")
-  ctx.fillStyle = ring
-  ctx.fillRect(0, 0, 64, 64)
+  ctx.fillStyle = "#fff"
+  ctx.beginPath()
+  ctx.arc(8, 8, 7, 0, 2 * Math.PI)
+  ctx.fill()
   const texture = Texture.from(dot)
   const layer = new ParticleContainer({
     dynamicProperties: { position: true, vertex: true, color: true, rotation: false },
@@ -73,17 +65,14 @@ export async function particles(host: HTMLElement) {
       if (reduced) dot.dx = dot.dy = dot.vx = dot.vy = 0
       else spring(dot, x, y, previous, cursor, dt)
       const field = Math.min(1, (dot.dx * dot.dx + dot.dy * dot.dy) / 900)
-      const light = Math.sin(dot.band - (reduced ? 0 : time * 1.15) + phase * 0.14)
-      const wave = reduced ? 0 : light
+      const wave = reduced ? 0 : Math.sin(dot.band - time * 1.15 + phase * 0.14)
       const drift = reduced ? 0 : Math.sin(time * 1.24 + phase)
       const pulse = wave * 0.65 + drift * 0.35
       sprite.x = x + dot.dx + wave * 0.84 + drift * 0.36
       sprite.y = y + dot.dy + drift * 0.75 - wave * 0.49
-      const glow = Math.max(field, Math.max(0, light) ** 3)
-      const size = 0.94 + weight * 0.44 + pulse * 0.09 + glow * 0.24
-      sprite.scaleX = sprite.scaleY = dot.d * size / 25
-      sprite.alpha = dot.alpha * Math.min(1, 0.76 + weight * 0.22 + glow * 0.24)
-      sprite.tint = pulseTint(glow)
+      const size = 0.74 + weight * 0.34 + pulse * 0.06 + field * 0.12
+      sprite.scaleX = sprite.scaleY = dot.d * size / 14
+      sprite.alpha = dot.alpha * Math.min(1, 0.91 + weight * 0.12 + pulse * 0.06 + field * 0.1)
     }
     previous = cursor
     app.render()

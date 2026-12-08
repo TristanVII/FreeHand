@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { layout, pathTo, seed, removeTree, root, type Entry } from "../src/model.ts"
-import { pulseTint, spring } from "../src/motion.ts"
+import { spring } from "../src/motion.ts"
 import { fit, project, zoomAt } from "../src/camera.ts"
 
 test("sample groups are deterministic and contain at least ten thousand memories", () => {
@@ -103,10 +103,4 @@ test("a dot clears the new cursor position after a direct crossing", () => {
   spring(s, 0, 0, left, right, 1 / 60)
   for (let i = 0; i < 60; i++) spring(s, 0, 0, right, right, 1 / 60)
   assert.ok(s.dx < -20)
-})
-
-test("particle light blends from graphite through beige to warm white", () => {
-  assert.equal(pulseTint(0), 0x292a2c)
-  assert.equal(pulseTint(0.5), 0x998e7d)
-  assert.equal(pulseTint(1), 0xfffdf8)
 })

@@ -23,17 +23,15 @@ canvas {
 }
 #root {
   background:
-    radial-gradient(ellipse at 49% 100%, #faf9f7 1%, transparent 69%),
-    radial-gradient(ellipse at 16% 28%, #f3eee6, transparent 57%),
-    linear-gradient(158deg, #d6d6d5, #e6e3dd 47%, #d9d6d0);
-}
-.surface::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: url("./grid.svg") center;
-  opacity: 0.13;
+    radial-gradient(ellipse 31% 40% at 50% 49%, #ffdfd1 0%, #ebd8cb99 47%, transparent 82%),
+    radial-gradient(ellipse 19% 1.9% at 50% 85.5%, #77757450 0%, #77757436 62%, transparent 100%),
+    radial-gradient(ellipse 44% 7% at 50% 83%, #fff 0%, #ffffffa6 38%, transparent 90%),
+    linear-gradient(transparent 77%, #ffffff56 85%, transparent 93%, #fff 100%),
+    radial-gradient(ellipse 50% 68% at 0% 0%, #fff, transparent),
+    radial-gradient(ellipse 45% 70% at 100% 0%, #f9fafa, transparent),
+    radial-gradient(ellipse 31% 66% at 19% 63%, #e5e6e7, transparent),
+    radial-gradient(ellipse 28% 52% at 80% 62%, #dfe1e3, transparent),
+    #d6d8da;
 }
 #root:before {
   content: "";

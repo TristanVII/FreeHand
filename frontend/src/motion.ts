@@ -53,20 +53,3 @@ export function spring(s: Spring, x: number, y: number, from: Point | null, to: 
     s.dx = s.dy = s.vx = s.vy = 0
   }
 }
-
-// Interpolate each channel separately so the rim passes smoothly through the warm colors.
-const palette = [0x292a2c, 0x777572, 0xbba688, 0xfffdf8]
-
-export function pulseTint(glow: number) {
-  if (glow === 0) return palette[0]
-  const position = glow * (palette.length - 1)
-  const index = Math.min(Math.floor(position), palette.length - 2)
-  const a = palette[index]
-  const b = palette[index + 1]
-  const amount = position - index
-  const channel = (shift: number) => {
-    const start = (a >> shift) & 255
-    return Math.round(start + (((b >> shift) & 255) - start) * amount)
-  }
-  return (channel(16) << 16) | (channel(8) << 8) | channel(0)
-}
