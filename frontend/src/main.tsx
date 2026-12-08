@@ -258,7 +258,7 @@ function App({ saved }: { saved: Edits }) {
           focus(b.id)
         }}
       />
-      <nav className="pages" aria-label="Pages">
+      <nav hidden={!controls} className="pages" aria-label="Pages">
         <ActionButton aria-current="page" onClick={() => navigate(root)}>
           Memory map
         </ActionButton>

@@ -45,7 +45,8 @@ Use a 1.55 line height for excerpts. Truncate long navigation labels before they
 
 ## Components
 
-- **Page navigation** uses text-only pills on the left. Keep labels visible. Use 42 px height, 20 px side
+- **Page navigation** uses text-only pills on the left. Hide it by default with the map controls.
+  Toggle it with **I** or the info button. Use 42 px height, 20 px side
   padding and an 8 px gap. At 720 px and below, use 34 px height and place tabs below the header.
   Mark the active button with `aria-current="page"`. Keep the label, fill and position fixed on hover.
 - **Header** holds the wordmark, clickable page breadcrumbs and page-specific actions. Keep breadcrumbs

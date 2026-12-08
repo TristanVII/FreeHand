@@ -16,7 +16,7 @@ See the [frontend style guide](STYLES.md) for the palette, typography, component
 
 ## Explore
 
-Press **I** or click the bottom-left **i** button to show or hide search, view options, gestures and zoom controls.
+Press **I** or click the bottom-left **i** button to toggle page navigation, search, view options, hints and zoom.
 
 - Click a group to move closer. Click a card to read it. Drag to pan, scroll to zoom, or pinch on a trackpad.
 - Zoom stops at the card view. The note or image nearest the center expands as you pan.
