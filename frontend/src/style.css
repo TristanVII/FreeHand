@@ -23,17 +23,16 @@ canvas {
 }
 #root {
   background:
-    radial-gradient(ellipse 57% 38% at 94% 51%, #e9decbdb, transparent 100%),
-    radial-gradient(ellipse 59% 32% at 45% 55%, #ebdfcd, transparent 100%),
-    radial-gradient(ellipse 56% 59% at 0% 75%, #f1e6d6, transparent 100%),
-    radial-gradient(ellipse 68% 54% at 0% 0%, #ffffff, transparent 100%),
-    linear-gradient(172deg, #f6f4ef 5%, #faf8f3 35%, #fffefa 84%, #ffffff);
+    radial-gradient(ellipse 53% 52% at 28% 23%, #fffefa 5%, transparent 95%),
+    radial-gradient(ellipse 58% 56% at 82% 46%, #e6d6bd, transparent 94%),
+    radial-gradient(ellipse 64% 58% at 12% 78%, #ebdfcd, transparent 93%),
+    linear-gradient(155deg, #f6f4ef, #faf6ee 47%, #fffefa 90%);
 }
 #root:before {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.044;
+  opacity: 0.115;
   pointer-events: none;
   background-image: url("./noise.svg");
 }
