@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { PulsingBorder } from "@paper-design/shaders-react"
 import { createRoot } from "react-dom/client"
 import { get, set } from "idb-keyval"
 import {
@@ -27,7 +28,6 @@ import {
 } from "lucide-react"
 import { layout, seed, removeTree, root, pathTo, type Branch, type Entry, type Edits } from "./model.ts"
 import { MapView, Icon } from "./Map.tsx"
-import "@fontsource-variable/inter/index.css"
 import "./style.css"
 
 const data = seed()
@@ -35,6 +35,39 @@ const number = (n: number) => n.toLocaleString("en-US")
 const storageKey = "freehand-memory-v1"
 type Panel = "search" | "new" | "edit" | "view" | "delete" | "outline" | "path" | null
 const kinds = { group: Folder, note: FileText, image: Image }
+function PageBorder() {
+  const [animate, setAnimate] = useState(false)
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)")
+    const update = () => setAnimate(motion.matches)
+    update()
+    motion.addEventListener("change", update)
+    return () => motion.removeEventListener("change", update)
+  }, [])
+  if (!animate) return null
+  return (
+    <PulsingBorder
+      aria-hidden="true"
+      className="page-border"
+      colors={["#bd8754", "#fffefa", "#e6af7d"]}
+      colorBack="#00000000"
+      scale={1}
+      roundness={1}
+      thickness={0.045}
+      softness={0}
+      intensity={0.3}
+      bloom={0.025}
+      smoke={0}
+      spots={3}
+      spotSize={0.55}
+      pulse={0.12}
+      speed={0.24}
+      minPixelRatio={4}
+      maxPixelCount={32000}
+    />
+  )
+}
+
 function Logo() {
   return (
     <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
@@ -273,9 +306,12 @@ function App({ saved }: { saved: Edits }) {
         }}
       />
       <nav className="pages" aria-label="Pages">
-        <button aria-current="page" onClick={() => navigate(root)}>
-          Memory map
-        </button>
+        <div className="page-tab">
+          <button aria-current="page" onClick={() => navigate(root)}>
+            Memory map
+          </button>
+          <PageBorder />
+        </div>
       </nav>
       <header>
         <nav className="brand" aria-label="Breadcrumb">

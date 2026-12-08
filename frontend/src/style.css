@@ -1,6 +1,29 @@
+@font-face {
+  font-family: Allo;
+  src: url("/fonts/AlloVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Allo;
+  src: url("/fonts/Allo-SemiBoldOblique.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
 :root {
-  font-family: "Inter Variable", sans-serif;
-  color: #242424;
+  --ink: #242424;
+  --muted: #595754;
+  --graphite: #272727;
+  --graphite-hover: #464542;
+  --ivory: #fffefa;
+  --sand: #ebdfcd;
+  --dune: #e6d6bd;
+  --amber: #e6af7d;
+  --focus: #816b4a;
+  --danger: #a4372c;
+  font-family: Allo, system-ui, sans-serif;
+  color: var(--ink);
   font-size: 14px;
   letter-spacing: -0.02em;
   -webkit-font-smoothing: antialiased;
@@ -17,16 +40,16 @@ body {
 }
 #root,
 .surface,
-canvas {
+.surface > canvas {
   position: fixed;
   inset: 0;
 }
 #root {
   background:
-    radial-gradient(ellipse 53% 52% at 28% 23%, #fffefa 5%, transparent 95%),
-    radial-gradient(ellipse 58% 56% at 82% 46%, #e6d6bd, transparent 94%),
-    radial-gradient(ellipse 64% 58% at 12% 78%, #ebdfcd, transparent 93%),
-    linear-gradient(155deg, #f6f4ef, #faf6ee 47%, #fffefa 90%);
+    radial-gradient(ellipse 53% 52% at 28% 23%, var(--ivory) 5%, transparent 95%),
+    radial-gradient(ellipse 58% 56% at 82% 46%, var(--dune), transparent 94%),
+    radial-gradient(ellipse 64% 58% at 12% 78%, var(--sand), transparent 93%),
+    linear-gradient(155deg, #f6f4ef, #faf6ee 47%, var(--ivory) 90%);
 }
 #root:before {
   content: "";
@@ -70,13 +93,13 @@ button {
 button:disabled {
   opacity: 0.4;
 }
-button:hover:enabled {
+button:where(:not(.pages button)):hover:enabled {
   background: #fff9;
 }
 button:focus-visible,
 :is(input, select, textarea):focus-visible,
 .upload:focus-within {
-  outline: 2px solid #816b4a;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 svg {
@@ -124,14 +147,14 @@ footer {
 .info {
   width: 36px;
   border-radius: 50%;
-  font: italic 600 20px Georgia, serif;
+  font: italic 600 20px Allo, sans-serif;
 }
 .info[aria-expanded="true"] {
-  background: #272727;
+  background: var(--graphite);
   color: white;
 }
 .info[aria-expanded="true"]:hover {
-  background: #464542;
+  background: var(--graphite-hover);
 }
 .zoom {
   margin-left: auto;
@@ -149,6 +172,16 @@ footer > * {
   flex-direction: column;
   gap: 8px;
 }
+.page-tab {
+  position: relative;
+}
+.page-border {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 999px;
+  inset: 0;
+  pointer-events: none;
+}
 .pages button {
   height: 42px;
   padding: 0 20px;
@@ -156,16 +189,16 @@ footer > * {
   border: 1px solid transparent;
   background: #ffffff52;
   backdrop-filter: blur(12px);
-  color: #191d20;
+  color: var(--ink);
   font-size: 15px;
   font-weight: 450;
   letter-spacing: -0.035em;
 }
 .pages button[aria-current="page"] {
-  border-color: #e6af7d;
+  border-color: var(--amber);
 }
-.pages button:hover:enabled {
-  background: #ffffffb3;
+.page-tab:has([data-paper-shader]) button {
+  border-color: #e6af7d55;
 }
 .up {
   display: none;
@@ -245,25 +278,26 @@ footer > * {
 }
 .find {
   gap: 9px;
-  color: #595754;
+  color: var(--muted);
   padding: 0 10px 0 13px;
 }
 .find kbd {
   margin-left: 32px;
-  font: 500 11px "Inter Variable";
+  font: inherit;
+  font-size: 11px;
   border: 1px solid #31302f1a;
   border-radius: 5px;
   padding: 2px 4px;
 }
 .primary,
 .remove {
-  background: #272727;
+  background: var(--graphite);
   color: white;
   box-shadow: var(--shadow);
   font-weight: 540;
 }
 .primary:hover:enabled {
-  background: #464542;
+  background: var(--graphite-hover);
 }
 .marker,
 .card {
@@ -292,7 +326,8 @@ footer > * {
   letter-spacing: -0.025em;
 }
 .marker small {
-  font: 11px ui-monospace, "SFMono-Regular", monospace;
+  font-size: 11px;
+  font-weight: 450;
   padding-left: 8px;
   border-left: 1px solid #d8d3cb;
   color: #635f59;
@@ -424,7 +459,7 @@ footer > * {
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #595754;
+  color: var(--muted);
 }
 .memory img {
   object-fit: cover;
@@ -444,7 +479,7 @@ footer > * {
 .types button {
   height: 32px;
   font-size: 12px;
-  color: #595754;
+  color: var(--muted);
 }
 .segmented button {
   padding: 0 12px;
@@ -452,7 +487,7 @@ footer > * {
 }
 .chosen {
   background: white !important;
-  color: #272727 !important;
+  color: var(--graphite) !important;
   box-shadow: var(--shadow);
 }
 .zoom button {
@@ -467,7 +502,7 @@ footer > * {
 .zoom .percentage {
   font-variant-numeric: tabular-nums;
   min-width: 53px;
-  color: #272727;
+  color: var(--graphite);
 }
 .hints,
 .hints span {
@@ -556,12 +591,12 @@ section p {
   color: #6b6660;
 }
 .actions .danger {
-  color: #a4372c;
+  color: var(--danger);
   margin-right: auto;
 }
 .remove,
 .remove:hover:enabled {
-  background: #a4372c;
+  background: var(--danger);
 }
 label {
   display: block;
@@ -675,7 +710,7 @@ aside,
 }
 aside {
   bottom: 86px;
-  background: #272727;
+  background: var(--graphite);
   color: white;
   padding: 6px 10px 6px 18px;
   border-radius: 14px;

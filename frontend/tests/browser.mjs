@@ -20,6 +20,11 @@ try {
   const backdrop = await page.locator("#root").evaluate((el) => getComputedStyle(el).background)
   assert.match(backdrop, /rgb\(246, 244, 239\)/)
   assert.match(backdrop, /rgb\(235, 223, 205\)/)
+  await page.evaluate(() => document.fonts.ready)
+  assert.ok(await page.evaluate(() => [...document.fonts].some((f) => f.family === "Allo" && f.status === "loaded")))
+  const tab = page.locator(".pages button")
+  const border = page.locator(".pages [data-paper-shader] canvas")
+  assert.equal(await border.count(), 0)
   const cursor = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).cursor)
   assert.equal(await cursor(".marker"), "default")
   await page.mouse.move(110, 340)
@@ -90,6 +95,15 @@ try {
   assert.deepEqual(await focused.boundingBox(), atLimit)
   // With motion enabled, moving across a card must not pull it away from its map position.
   await page.emulateMedia({ reducedMotion: "no-preference" })
+  await border.waitFor()
+  const tabStyle = () => tab.evaluate((el) => {
+    const css = getComputedStyle(el)
+    return [css.backgroundColor, css.color, css.translate, css.borderColor]
+  })
+  const idle = await tabStyle()
+  await tab.hover()
+  await tab.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  assert.deepEqual(await tabStyle(), idle)
   for (const button of await page.locator(".brand button:visible").all()) {
     await button.hover({ position: { x: 6, y: 8 } })
     assert.equal(await button.evaluate((el) => getComputedStyle(el).translate), "none")

@@ -12,6 +12,8 @@ npm start
 For browser development use `npm run dev`. The browser and Electron have separate IndexedDB stores.
 Use the same browser profile and port to see previous browser edits.
 
+See the [frontend style guide](STYLES.md) for the palette, typography, components and motion.
+
 ## Explore
 
 Press **I** or click the bottom-left **i** button to show or hide search, view options, gestures and zoom controls.
