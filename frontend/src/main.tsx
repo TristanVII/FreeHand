@@ -19,6 +19,7 @@ import {
   Move,
   MousePointer2,
   Network,
+  Orbit,
   ListTree,
   Ellipsis,
   Pencil,
@@ -206,7 +207,7 @@ function App({ saved }: { saved: Edits }) {
     function magnet(e: PointerEvent) {
       if (e.buttons || e.pointerType === "touch") return
       const button = e.target instanceof Element && e.target.closest<HTMLButtonElement>("button:enabled")
-      if (!button || button.matches(".card, .brand button")) return
+      if (!button || button.matches(".card, nav button")) return
       const rect = button.getBoundingClientRect()
       const x = (e.clientX - rect.left) / rect.width - 0.5
       const y = (e.clientY - rect.top) / rect.height - 0.5
@@ -272,19 +273,32 @@ function App({ saved }: { saved: Edits }) {
           focus(b.id)
         }}
       />
+      <nav className="pages" aria-label="Pages">
+        <button aria-current="page" aria-label="Memory map" onClick={() => navigate(root)}>
+          <Orbit aria-hidden="true" />
+          <span aria-hidden="true">Memory map</span>
+        </button>
+      </nav>
       <header>
-        <div className="brand">
+        <nav className="brand" aria-label="Breadcrumb">
           <button className="logo" aria-label="Home" onClick={() => navigate(root)}>
             <Logo />
             <b>Freehand</b>
           </button>
           <span className="slash">/</span>
           {current !== home && (
-            <button title="Up one level" onClick={() => navigate(current.parent)}>
+            <button className="up" title="Up one level" onClick={() => navigate(current.parent)}>
               <ArrowLeft />
             </button>
           )}
+          {path.slice(0, -1).map((ancestor) => (
+            <span className="ancestor" key={ancestor.id}>
+              <button onClick={() => navigate(ancestor.id)}>{ancestor.title}</button>
+              <ChevronRight aria-hidden="true" />
+            </span>
+          ))}
           <button
+            aria-current="location"
             className="crumb"
             onClick={() => {
               expand(current.id)
@@ -305,7 +319,7 @@ function App({ saved }: { saved: Edits }) {
               <Ellipsis />
             </button>
           )}
-        </div>
+        </nav>
         <div className="tools">
           <button hidden={!controls} className="find glass" aria-label="Search" onClick={() => display("search")}>
             <Search />
