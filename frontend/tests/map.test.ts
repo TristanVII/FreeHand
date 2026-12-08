@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { layout, pathTo, seed, removeTree, root, type Entry } from "../src/model.ts"
-import { domeDepth, spring } from "../src/motion.ts"
+import { domeDepth, orbDiameter, spring } from "../src/motion.ts"
 import { fit, project, zoomAt } from "../src/camera.ts"
 
 test("sample groups are deterministic and contain at least ten thousand memories", () => {
@@ -110,4 +110,10 @@ test("particle depth peaks at the group center and stays bounded beyond the rim"
   assert.equal(domeDepth(group, group), 1)
   assert.equal(domeDepth({ x: 13, y: -8 }, group), 0.8)
   assert.equal(domeDepth({ x: 10, y: -14 }, group), 0)
+})
+
+test("orbs remain visible at overview and stop growing as cards appear", () => {
+  assert.ok(orbDiameter(0) >= 1)
+  assert.ok(orbDiameter(12) > orbDiameter(2))
+  assert.equal(orbDiameter(30), orbDiameter(85))
 })

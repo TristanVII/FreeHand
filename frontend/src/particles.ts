@@ -1,6 +1,35 @@
-import { Application, Texture, Particle, ParticleContainer } from "pixi.js"
+import { Application, CanvasSource, Texture, Particle, ParticleContainer } from "pixi.js"
 import { random, type Branch, type Point } from "./model.ts"
 import { domeDepth, spring } from "./motion.ts"
+
+const radius = 30
+
+// Bake the sphere normals once. The highlight and reflected light stay inside the silhouette.
+function orbTexture() {
+  const canvas = document.createElement("canvas")
+  const width = 64
+  canvas.width = canvas.height = width
+  const ctx = canvas.getContext("2d")!
+  const pixels = ctx.createImageData(width, width)
+  for (let i = 0; i < width * width; i++) {
+    const x = ((i % width) + 0.5 - width / 2) / radius
+    const y = (Math.floor(i / width) + 0.5 - width / 2) / radius
+    const r = Math.hypot(x, y)
+    if (r >= 1) continue
+    const z = Math.sqrt(1 - r * r)
+    const diffuse = Math.max(0, 0.77 * z - 0.52 * y - 0.37 * x)
+    const glint = Math.max(0, 0.86 * z - 0.41 * y - 0.3 * x) ** 38
+    const bounce = Math.max(0, y) * (1 - z) ** 2
+    const light = 97 * diffuse + 70 * glint + 94 * bounce
+    pixels.data[i * 4] = 148 + light
+    pixels.data[i * 4 + 1] = 157 + light * 0.94
+    pixels.data[i * 4 + 2] = 174 + light * 0.81
+    pixels.data[i * 4 + 3] = 255 * Math.min(1, (1 - r) * radius)
+  }
+  ctx.putImageData(pixels, 0, 0)
+  const source = new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, mipmapFilter: "nearest" })
+  return new Texture({ source })
+}
 
 export async function particles(host: HTMLElement) {
   const app = new Application()
@@ -13,24 +42,7 @@ export async function particles(host: HTMLElement) {
     resizeTo: undefined,
   })
   host.prepend(app.canvas)
-  const dot = document.createElement("canvas")
-  // Offset the cool, translucent base from the white highlight so there's no circular rim.
-  dot.width = dot.height = 64
-  const ctx = dot.getContext("2d")!
-  const shade = ctx.createRadialGradient(33, 35, 0, 33, 35, 28)
-  shade.addColorStop(0, "#787f9894")
-  shade.addColorStop(0.55, "#9299ad44")
-  shade.addColorStop(1, "#bbc4d300")
-  ctx.fillStyle = shade
-  ctx.fillRect(0, 0, 64, 64)
-  const light = ctx.createRadialGradient(29, 27, 0, 31, 30, 23)
-  light.addColorStop(0, "#fff")
-  light.addColorStop(0.25, "#ffffffff")
-  light.addColorStop(0.53, "#fffcf6a0")
-  light.addColorStop(1, "#f8faff00")
-  ctx.fillStyle = light
-  ctx.fillRect(0, 0, 64, 64)
-  const texture = Texture.from(dot)
+  const texture = orbTexture()
   const layer = new ParticleContainer({
     dynamicProperties: { position: true, vertex: true, color: true, rotation: false },
   })
@@ -38,7 +50,7 @@ export async function particles(host: HTMLElement) {
   function createDot(node: Branch, parent: Branch) {
     const rand = random(node.id)
     const depth = domeDepth(node, parent) * 0.62 + rand() * 0.38
-    const grain = 0.63 + rand() ** 2 * 0.8
+    const grain = 0.8 + rand() ** 2 * 0.55
     // Anchor the drift to map coordinates so it stays with the nodes during zoom and pan.
     const band = node.x * 0.037 + node.y * 0.024 + 1.6 * Math.sin(node.y * 0.044 - node.x * 0.016)
     return {
@@ -85,8 +97,8 @@ export async function particles(host: HTMLElement) {
       sprite.x = x + dot.dx + wave * 0.75 + drift * 0.32 + parallax * 1.6
       sprite.y = y + dot.dy + drift * 0.64 - wave * 0.42 - parallax * 0.7
       const size = dot.grain * (1.04 + depth * 0.72 + field * 0.12)
-      sprite.scaleX = sprite.scaleY = dot.d * size / 31
-      sprite.alpha = dot.alpha * Math.min(1, 0.68 + depth * 0.44 + field * 0.1)
+      sprite.scaleX = sprite.scaleY = (dot.d * size) / (2 * radius)
+      sprite.alpha = dot.alpha * Math.min(1, 0.86 + depth * 0.22 + field * 0.1)
     }
     previous = cursor
     app.render()

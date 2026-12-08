@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useLayoutEffect } from "react"
 import { BookOpen, Shapes, Lightbulb, Layers3, UserRound, Orbit, Folder, FileText, Image } from "lucide-react"
 import { type Branch, type Point, root } from "./model.ts"
 import { blend, cardLimit, fit, project, zoomAt, zoomLimit, type Camera } from "./camera.ts"
+import { orbDiameter } from "./motion.ts"
 import { particles } from "./particles.ts"
 
 const icons = [Orbit, Lightbulb, Shapes, Layers3, UserRound, BookOpen]
@@ -112,7 +113,7 @@ export function MapView(props: Props) {
         if (alpha < 0.01 || x < -size || x > w + size || y < -size || y > h + size) return
         if (b.kind !== "group") {
           const show = labels * blend((size - 30) / 55)
-          const diameter = Math.min(7, 1.16 + size * 0.24)
+          const diameter = orbDiameter(size)
           if (show < 1) layer!.mark(b, parent, x, y, diameter, alpha * (1 - show))
           if (show > 0 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
             cards.push({ b, parent, x, y, opacity: alpha * show, size })
@@ -141,7 +142,9 @@ export function MapView(props: Props) {
       if (cards.length > 100) {
         const distance = (m: Marker) => (m.x - w / 2) ** 2 + (m.y - h / 2) ** 2
         cards.sort((a, b) => distance(a) - distance(b))
-        for (const m of cards.splice(100)) layer.mark(m.b, m.parent, m.x, m.y, 7, m.opacity)
+        for (const m of cards.splice(100)) {
+          layer.mark(m.b, m.parent, m.x, m.y, orbDiameter(m.size), m.opacity)
+        }
       }
       active.push(...cards)
       if (w < 750) {

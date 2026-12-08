@@ -9,6 +9,10 @@ export function domeDepth(node: Point, parent: Point & { size: number }) {
   return Math.sqrt(Math.max(0, 1 - 4 * (x * x + y * y)))
 }
 
+export function orbDiameter(projectedSize: number) {
+  return Math.min(10, 1.1 + projectedSize * 0.32)
+}
+
 const radius = 120
 
 export function spring(s: Spring, x: number, y: number, from: Point | null, to: Point | null, dt: number) {
