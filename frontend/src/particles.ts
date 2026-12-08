@@ -2,31 +2,40 @@ import { Application, CanvasSource, Texture, Particle, ParticleContainer } from 
 import { random, type Branch, type Point } from "./model.ts"
 import { domeDepth, spring } from "./motion.ts"
 
-const radius = 30
+const radius = 60
 
-// Bake the sphere normals once. The highlight and reflected light stay inside the silhouette.
+// Keep the color soft inside a defined silhouette, even when the map scales down.
 function orbTexture() {
   const canvas = document.createElement("canvas")
-  const width = 64
-  canvas.width = canvas.height = width
+  canvas.width = canvas.height = 128
   const ctx = canvas.getContext("2d")!
-  const pixels = ctx.createImageData(width, width)
-  for (let i = 0; i < width * width; i++) {
-    const x = ((i % width) + 0.5 - width / 2) / radius
-    const y = (Math.floor(i / width) + 0.5 - width / 2) / radius
-    const r = Math.hypot(x, y)
-    if (r >= 1) continue
-    const z = Math.sqrt(1 - r * r)
-    const diffuse = Math.max(0, 0.77 * z - 0.52 * y - 0.37 * x)
-    const glint = Math.max(0, 0.86 * z - 0.41 * y - 0.3 * x) ** 38
-    const bounce = Math.max(0, y) * (1 - z) ** 2
-    const light = 97 * diffuse + 70 * glint + 94 * bounce
-    pixels.data[i * 4] = 148 + light
-    pixels.data[i * 4 + 1] = 157 + light * 0.94
-    pixels.data[i * 4 + 2] = 174 + light * 0.81
-    pixels.data[i * 4 + 3] = 255 * Math.min(1, (1 - r) * radius)
+  ctx.translate(64, 64)
+  ctx.scale(radius, radius)
+  ctx.beginPath()
+  ctx.moveTo(-1, -0.08)
+  ctx.bezierCurveTo(-1.04, -0.67, -0.44, -1.04, 0.08, -0.98)
+  ctx.bezierCurveTo(0.68, -0.94, 1.04, -0.58, 0.99, 0.03)
+  ctx.bezierCurveTo(0.96, 0.7, 0.51, 1.06, -0.03, 0.98)
+  ctx.bezierCurveTo(-0.6, 0.92, -0.96, 0.51, -1, -0.08)
+  ctx.clip()
+  ctx.fillStyle = "#a0a9aeac"
+  ctx.fillRect(-1, -1, 2, 2)
+
+  function wash(x: number, y: number, spread: number, color: string) {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, spread)
+    gradient.addColorStop(0, color)
+    gradient.addColorStop(1, color.slice(0, 7) + "00")
+    ctx.fillStyle = gradient
+    ctx.fillRect(-1, -1, 2, 2)
   }
-  ctx.putImageData(pixels, 0, 0)
+  wash(-0.38, -0.43, 1.32, "#f8faf6dc")
+  wash(-0.38, 0.05, 0.66, "#94efd4e8")
+  wash(0.34, 0.32, 0.62, "#a8d1ffed")
+  wash(0.02, 0.63, 0.41, "#ffc0d7e8")
+  wash(0.32, -0.49, 0.52, "#c5b7f7e0")
+  wash(-0.05, -0.71, 0.52, "#ffd0bde6")
+  wash(0.1, -0.53, 0.35, "#fff4f8cf")
+  wash(-0.03, -0.06, 0.56, "#c9f5ffcc")
   const source = new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, mipmapFilter: "nearest" })
   return new Texture({ source })
 }
@@ -44,7 +53,7 @@ export async function particles(host: HTMLElement) {
   host.prepend(app.canvas)
   const texture = orbTexture()
   const layer = new ParticleContainer({
-    dynamicProperties: { position: true, vertex: true, color: true, rotation: false },
+    dynamicProperties: { position: true, vertex: true, color: true, rotation: true },
   })
   app.stage.addChild(layer)
   function createDot(node: Branch, parent: Branch) {
@@ -97,7 +106,9 @@ export async function particles(host: HTMLElement) {
       sprite.x = x + dot.dx + wave * 0.75 + drift * 0.32 + parallax * 1.6
       sprite.y = y + dot.dy + drift * 0.64 - wave * 0.42 - parallax * 0.7
       const size = dot.grain * (1.04 + depth * 0.72 + field * 0.12)
-      sprite.scaleX = sprite.scaleY = (dot.d * size) / (2 * radius)
+      sprite.scaleX = (dot.d * size) / (2 * radius)
+      sprite.scaleY = sprite.scaleX * (0.76 + depth * 0.14 + drift * 0.025)
+      sprite.rotation = (phase - Math.PI) * 0.13 + wave * 0.09
       sprite.alpha = dot.alpha * Math.min(1, 0.86 + depth * 0.22 + field * 0.1)
     }
     previous = cursor

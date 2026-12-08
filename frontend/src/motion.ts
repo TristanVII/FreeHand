@@ -10,7 +10,7 @@ export function domeDepth(node: Point, parent: Point & { size: number }) {
 }
 
 export function orbDiameter(projectedSize: number) {
-  return Math.min(10, 1.1 + projectedSize * 0.32)
+  return Math.min(16, 1.0 + projectedSize * 0.51)
 }
 
 const radius = 120
