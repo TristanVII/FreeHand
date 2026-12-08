@@ -38,3 +38,26 @@ export function blend(t: number) {
   t = Math.min(1, Math.max(0, t))
   return t * t * (3 - 2 * t)
 }
+
+// Compress the outer cards toward an ellipse while leaving the center at full scale.
+function curvature(size: number) {
+  return 0.85 * blend((size - 55) / 45)
+}
+
+export function curveCard(p: Point, size: number, w: number, h: number) {
+  const x = p.x - w / 2
+  const y = p.y - h / 2
+  const r = Math.hypot(x / (w * 0.5), y / (h * 0.5))
+  const scale = 1 / Math.sqrt(1 + curvature(size) * r * r)
+  const fade = 1 - blend((r - 0.75) / 1.15) * blend((size - 55) / 45)
+  return { x: w / 2 + x * scale, y: h / 2 + y * scale, scale, fade }
+}
+
+// Invert the projection for a grabbed card. Limit travel beyond the visible ellipse.
+export function uncurveCard(p: Point, size: number, w: number, h: number) {
+  const x = p.x - w / 2
+  const y = p.y - h / 2
+  const r = Math.hypot(x / (w * 0.5), y / (h * 0.5))
+  const scale = Math.sqrt(Math.max(0.24, 1 - curvature(size) * r * r))
+  return { x: x / scale, y: y / scale }
+}

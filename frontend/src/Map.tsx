@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useLayoutEffect } from "react"
 import { BookOpen, Shapes, Lightbulb, Layers3, UserRound, Orbit, Folder, FileText, Image } from "lucide-react"
 import { type Branch, type Point, root } from "./model.ts"
-import { blend, cardLimit, fit, project, zoomAt, zoomLimit, type Camera } from "./camera.ts"
+import { blend, cardLimit, curveCard, fit, project, uncurveCard, zoomAt, zoomLimit, type Camera } from "./camera.ts"
 import { particles } from "./particles.ts"
 
 const icons = [Orbit, Lightbulb, Shapes, Layers3, UserRound, BookOpen]
@@ -10,7 +10,7 @@ export function Icon({ node: b }: { node: Branch }) {
     b.kind === "image" ? Image : b.kind === "note" ? FileText : (icons[Number(b.id.slice(1))] ?? Folder)
   return <Glyph size={16} strokeWidth={1.75} />
 }
-type Marker = { b: Branch; x: number; y: number; opacity: number; size: number }
+type Marker = { curve?: number; b: Branch; x: number; y: number; opacity: number; size: number }
 type Props = {
   home: Branch
   focus: Branch
@@ -50,7 +50,7 @@ export function MapView(props: Props) {
       el.classList.toggle("focused", focus)
       el.style.transform = `translate3d(${m.x}px,${m.y}px,0) translate(-50%,-50%) scale(${scale})`
       if (card) {
-        const emphasis = focus ? 1 : 0.47 - depth * 0.21
+        const emphasis = focus ? 1 : (0.47 - depth * 0.15) * (m.curve ?? 1)
         el.style.setProperty("--card-scale", String(emphasis))
         el.style.setProperty("--blur", (focus ? 0 : depth ** 2 * 1.2) + "px")
       }
@@ -109,13 +109,16 @@ export function MapView(props: Props) {
       function visit(b: Branch, alpha: number, labels: number) {
         const { x, y } = project(b, cam, w, h)
         const size = b.size * cam.zoom
-        if (alpha < 0.01 || x < -size || x > w + size || y < -size || y > h + size) return
+        const margin = size >= 55 ? Math.max(size, Math.max(w, h) * 0.45) : size
+        if (alpha < 0.01 || x < -margin || x > w + margin || y < -margin || y > h + margin) return
         if (b.kind !== "group") {
           const show = labels * blend((size - 30) / 55)
           const diameter = Math.min(7, 1.16 + size * 0.24)
           if (show < 1) layer!.mark(b, x, y, diameter, alpha * (1 - show))
-          if (show > 0 && x > -160 && x < w + 160 && y > -130 && y < h + 130) {
-            cards.push({ b, x, y, opacity: alpha * show, size })
+          if (show > 0) {
+            const point = curveCard({ x, y }, size, w, h)
+            const opacity = alpha * show * point.fade
+            if (opacity > 0.01) cards.push({ b, x: point.x, y: point.y, opacity, size, curve: point.scale })
           }
           return
         }
@@ -267,6 +270,7 @@ export function MapView(props: Props) {
         )
     }
     const touches = new Map<number, Point>()
+    let grabbed: Marker | undefined
     let moved = false,
       origin: Point = { x: 0, y: 0 }
     function down(e: PointerEvent) {
@@ -274,6 +278,8 @@ export function MapView(props: Props) {
       stop()
       origin = { x: e.clientX, y: e.clientY }
       if (!touches.size) moved = false
+      const card = (e.target as Element).closest(".card")
+      grabbed = !touches.size && card ? last.current.find((m) => labels.current.get(m.b.id) === card) : undefined
       touches.set(e.pointerId, origin)
       if (!(e.target as HTMLElement).closest("button")) div.setPointerCapture(e.pointerId)
     }
@@ -305,8 +311,15 @@ export function MapView(props: Props) {
           maxZoom(),
         )
       }
-      cam.x -= (x - p.x) / cam.zoom / (other ? 2 : 1)
-      cam.y -= (y - p.y) / cam.zoom / (other ? 2 : 1)
+      if (grabbed) {
+        const target = { x: grabbed.x + x - origin.x, y: grabbed.y + y - origin.y }
+        const offset = uncurveCard(target, grabbed.size, w, h)
+        cam.x = grabbed.b.x - offset.x / cam.zoom
+        cam.y = grabbed.b.y - offset.y / cam.zoom
+      } else {
+        cam.x -= (x - p.x) / cam.zoom / (other ? 2 : 1)
+        cam.y -= (y - p.y) / cam.zoom / (other ? 2 : 1)
+      }
       touches.set(e.pointerId, { x, y })
       schedule()
     }
