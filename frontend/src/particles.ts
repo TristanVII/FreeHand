@@ -1,44 +1,6 @@
-import { Application, CanvasSource, Texture, Particle, ParticleContainer } from "pixi.js"
+import { Application, Texture, Particle, ParticleContainer } from "pixi.js"
 import { random, type Branch, type Point } from "./model.ts"
-import { domeDepth, spring } from "./motion.ts"
-
-const radius = 60
-
-// Keep the color soft inside a defined silhouette, even when the map scales down.
-function orbTexture() {
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = 128
-  const ctx = canvas.getContext("2d")!
-  ctx.translate(64, 64)
-  ctx.scale(radius, radius)
-  ctx.beginPath()
-  ctx.moveTo(-1, -0.08)
-  ctx.bezierCurveTo(-1.04, -0.67, -0.44, -1.04, 0.08, -0.98)
-  ctx.bezierCurveTo(0.68, -0.94, 1.04, -0.58, 0.99, 0.03)
-  ctx.bezierCurveTo(0.96, 0.7, 0.51, 1.06, -0.03, 0.98)
-  ctx.bezierCurveTo(-0.6, 0.92, -0.96, 0.51, -1, -0.08)
-  ctx.clip()
-  ctx.fillStyle = "#a5a5a5ac"
-  ctx.fillRect(-1, -1, 2, 2)
-
-  function wash(x: number, y: number, spread: number, color: string) {
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, spread)
-    gradient.addColorStop(0, color)
-    gradient.addColorStop(1, color.slice(0, 7) + "00")
-    ctx.fillStyle = gradient
-    ctx.fillRect(-1, -1, 2, 2)
-  }
-  wash(-0.38, -0.43, 1.32, "#fafafadc")
-  wash(-0.38, 0.05, 0.66, "#f5f5f5e8")
-  wash(0.34, 0.32, 0.62, "#dcdcdced")
-  wash(0.02, 0.63, 0.41, "#f8f8f8e8")
-  wash(0.32, -0.49, 0.52, "#e1e1e1e0")
-  wash(-0.05, -0.71, 0.52, "#f2f2f2e6")
-  wash(0.1, -0.53, 0.35, "#ffffffcf")
-  wash(-0.03, -0.06, 0.56, "#ffffffcc")
-  const source = new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, mipmapFilter: "nearest" })
-  return new Texture({ source })
-}
+import { spring } from "./motion.ts"
 
 export async function particles(host: HTMLElement) {
   const app = new Application()
@@ -51,35 +13,37 @@ export async function particles(host: HTMLElement) {
     resizeTo: undefined,
   })
   host.prepend(app.canvas)
-  const texture = orbTexture()
+  const dot = document.createElement("canvas")
+  dot.width = dot.height = 24
+  const ctx = dot.getContext("2d")!
+  ctx.fillStyle = "#fff"
+  ctx.beginPath()
+  ctx.arc(12, 12, 11, 0, Math.PI * 2)
+  ctx.fill()
+  const texture = Texture.from(dot)
   const layer = new ParticleContainer({
-    dynamicProperties: { position: true, vertex: true, color: true, rotation: true },
+    dynamicProperties: { position: true, vertex: true, color: true, rotation: false },
   })
   app.stage.addChild(layer)
-  function createDot(node: Branch, parent: Branch) {
+  function createDot(node: Branch) {
     const rand = random(node.id)
-    const depth = domeDepth(node, parent) * 0.62 + rand() * 0.38
-    const grain = 0.8 + rand() ** 2 * 0.55
-    // Anchor the drift to map coordinates so it stays with the nodes during zoom and pan.
-    const band = node.x * 0.037 + node.y * 0.024 + 1.6 * Math.sin(node.y * 0.044 - node.x * 0.016)
-    return {
-      x: 0, y: 0, d: 0, alpha: 0, depth, grain, band, phase: rand() * Math.PI * 2,
-      dx: 0, dy: 0, vx: 0, vy: 0,
-    }
+    const weight = rand()
+    return { x: 0, y: 0, d: 0, alpha: 0, weight, phase: rand() * Math.PI * 2, dx: 0, dy: 0, vx: 0, vy: 0 }
   }
   // Culling changes draw order. Only sprites can be reused by index, springs belong to their nodes.
   const states = new WeakMap<Branch, ReturnType<typeof createDot>>()
   const visible: ReturnType<typeof createDot>[] = []
   const sprites: Particle[] = []
   let previous: Point | null = null
-  function mark(node: Branch, parent: Branch, x: number, y: number, d: number, alpha: number) {
+  function mark(node: Branch, x: number, y: number, d: number, alpha: number) {
     let dot = states.get(node)
     if (!dot) {
-      dot = createDot(node, parent)
+      dot = createDot(node)
       states.set(node, dot)
     }
     if (visible.length === sprites.length) {
       const sprite = new Particle({ texture, anchorX: 0.5, anchorY: 0.5 })
+      sprite.tint = 0x202827
       layer.addParticle(sprite)
       sprites.push(sprite)
     }
@@ -96,20 +60,18 @@ export async function particles(host: HTMLElement) {
     for (let i = 0; i < visible.length; i++) {
       const dot = visible[i]
       const sprite = sprites[i]
-      const { x, y, depth, phase } = dot
+      const { x, y, weight, phase } = dot
       if (reduced) dot.dx = dot.dy = dot.vx = dot.vy = 0
       else spring(dot, x, y, previous, cursor, dt)
       const field = Math.min(1, (dot.dx * dot.dx + dot.dy * dot.dy) / 900)
-      const wave = reduced ? 0 : Math.sin(dot.band - time * 1.15 + phase * 0.14)
+      const wave = reduced ? 0 : Math.sin(x * 0.031 + y * 0.022 - time * 1.8 + 0.45 * phase)
       const drift = reduced ? 0 : Math.sin(time * 1.24 + phase)
-      const parallax = reduced ? 0 : (depth - 0.5) * Math.sin(time * 0.63 + dot.band * 0.16)
-      sprite.x = x + dot.dx + wave * 0.75 + drift * 0.32 + parallax * 1.6
-      sprite.y = y + dot.dy + drift * 0.64 - wave * 0.42 - parallax * 0.7
-      const size = dot.grain * (1.04 + depth * 0.72 + field * 0.12)
-      sprite.scaleX = (dot.d * size) / (2 * radius)
-      sprite.scaleY = sprite.scaleX * (0.76 + depth * 0.14 + drift * 0.025)
-      sprite.rotation = (phase - Math.PI) * 0.13 + wave * 0.09
-      sprite.alpha = dot.alpha * Math.min(1, 0.86 + depth * 0.22 + field * 0.1)
+      const pulse = wave * 0.65 + drift * 0.35
+      sprite.x = x + dot.dx + wave * 0.84 + drift * 0.36
+      sprite.y = y + dot.dy + drift * 0.75 - wave * 0.49
+      const size = 0.88 + weight * 0.55 + pulse * 0.14 + field * 0.11
+      sprite.scaleX = sprite.scaleY = dot.d * size / 22
+      sprite.alpha = dot.alpha * Math.min(1, 0.65 + weight * 0.34 + pulse * 0.16 + field * 0.12)
     }
     previous = cursor
     app.render()

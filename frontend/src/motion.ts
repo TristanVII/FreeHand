@@ -2,17 +2,6 @@ import type { Point } from "./model.ts"
 
 export type Spring = { dx: number; dy: number; vx: number; vy: number }
 
-// Each group forms a shallow dome. Keep depth in map coordinates so zoom never changes it.
-export function domeDepth(node: Point, parent: Point & { size: number }) {
-  const x = (node.x - parent.x) / parent.size
-  const y = (node.y - parent.y) / parent.size
-  return Math.sqrt(Math.max(0, 1 - 4 * (x * x + y * y)))
-}
-
-export function orbDiameter(projectedSize: number) {
-  return Math.min(16, 1.0 + projectedSize * 0.51)
-}
-
 const radius = 120
 
 export function spring(s: Spring, x: number, y: number, from: Point | null, to: Point | null, dt: number) {

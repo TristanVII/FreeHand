@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { layout, pathTo, seed, removeTree, root, type Entry } from "../src/model.ts"
-import { domeDepth, orbDiameter, spring } from "../src/motion.ts"
+import { spring } from "../src/motion.ts"
 import { fit, project, zoomAt } from "../src/camera.ts"
 
 test("sample groups are deterministic and contain at least ten thousand memories", () => {
@@ -103,17 +103,4 @@ test("a dot clears the new cursor position after a direct crossing", () => {
   spring(s, 0, 0, left, right, 1 / 60)
   for (let i = 0; i < 60; i++) spring(s, 0, 0, right, right, 1 / 60)
   assert.ok(s.dx < -20)
-})
-
-test("particle depth peaks at the group center and stays bounded beyond the rim", () => {
-  const group = { x: 10, y: -8, size: 10 }
-  assert.equal(domeDepth(group, group), 1)
-  assert.equal(domeDepth({ x: 13, y: -8 }, group), 0.8)
-  assert.equal(domeDepth({ x: 10, y: -14 }, group), 0)
-})
-
-test("orbs remain visible at overview and stop growing as cards appear", () => {
-  assert.ok(orbDiameter(0) >= 1)
-  assert.ok(orbDiameter(12) > orbDiameter(2))
-  assert.equal(orbDiameter(30), orbDiameter(85))
 })
