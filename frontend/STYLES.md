@@ -11,13 +11,13 @@ Use the custom properties in [src/style.css](src/style.css). Give new colors a r
 | --- | --- | --- | --- |
 | Ink | `--ink` | `#242424` | Titles, controls and body text |
 | Secondary ink | `--muted` | `#595754` | Excerpts, hints and secondary labels |
-| Graphite | `--graphite` | `#272727` | Primary actions with white text |
-| Graphite hover | `--graphite-hover` | `#464542` | Primary action hover |
+| Graphite | `--graphite` | `#272727` | Selected controls and notifications |
+| Graphite hover | `--graphite-hover` | `#464542` | Selected control hover |
 | Ivory | `--ivory` | `#FFFEFA` | Bright areas of the map |
 | Sand | `--sand` | `#EBDFCD` | Broad warm areas |
 | Dune | `--dune` | `#E6D6BD` | Deepest background wash |
 | Glass | `--glass` | White at 67% | Floating controls |
-| Amber | `--amber` | `#E6AF7D` | Current page border |
+| Amber | `--amber` | `#E6AF7D` | Default button border |
 | Focus | `--focus` | `#816B4A` | Keyboard focus ring |
 | Danger | `--danger` | `#A4372C` | Destructive actions |
 
@@ -36,9 +36,9 @@ Keep both WOFF2 files and [their license](public/fonts/OFL.txt) together in `pub
 | Wordmark | 21 px | 610 |
 | Dialog heading | 19 px | 570 |
 | Card title | 15 px | 550 |
-| Page tab | 15 px | 450 |
+| Page tab and default action | 15 px | 450 |
 | Body, inputs and breadcrumbs | 14 px | 400–500 |
-| Map label, action and card excerpt | 13 px | 400–550 |
+| Map label and card excerpt | 13 px | 400–550 |
 | Hints, shortcuts and counts | 11–12 px | 450–500 |
 
 Use sentence case. Keep labels short. Start with the inherited −0.02em tracking.
@@ -51,8 +51,9 @@ Use a 1.55 line height for excerpts. Truncate long navigation labels before they
   Mark the active button with `aria-current="page"`. Keep the label, fill and position fixed on hover.
 - **Header** holds the wordmark, clickable page breadcrumbs and page-specific actions. Keep breadcrumbs
   stationary. On narrow screens, show the current location and an up button.
-- **Actions** use 36 px controls by default. Use a 40 px graphite button with a 7 px radius for the primary
-  action. Use Lucide icons at 17 px with a 1.75 stroke. Give icon-only buttons an accessible name.
+- **Default actions** use `ActionButton` from `src/main.tsx`. Match the glass pill used for Memory map and
+  New node. Keep the text, fill and position fixed. Use a 17 px Lucide icon with a 1.75 stroke when helpful.
+  Give icon-only buttons an accessible name. Keep secondary actions quiet and destructive actions red.
 - **Map labels** use white surfaces, a 5 px radius and a subtle shadow. Separate counts with a hairline.
 - **Memory cards** use a 12 px radius. Focus the card nearest the viewport center. Keep it steady while
   surrounding cards recede. Leave the white CSS pulse on the focused card only.
@@ -61,7 +62,7 @@ Use a 1.55 line height for excerpts. Truncate long navigation labels before they
 
 ## Motion and checks
 
-Use one [Paper Pulsing Border](https://shaders.paper.design/pulsing-border) on the current page tab.
+Use one [Paper Pulsing Border](https://shaders.paper.design/pulsing-border) per `ActionButton`.
 Animate the amber, bronze and ivory border on hover or visible keyboard focus. Pause it at rest.
 Keep the shader canvas inside the pill and outside the hit area.
 Use the static amber border for reduced motion. Keep the regular cursor and a visible 2 px keyboard focus ring.

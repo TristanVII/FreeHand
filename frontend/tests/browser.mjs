@@ -96,11 +96,14 @@ try {
   // With motion enabled, moving across a card must not pull it away from its map position.
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await border.waitFor()
-  const tabStyle = () => tab.evaluate((el) => {
+  const newNode = page.locator("header").getByRole("button", { name: "New node" })
+  const newBorder = page.locator("header .action-border canvas")
+  await newBorder.waitFor()
+  const tabStyle = (button = tab) => button.evaluate((el) => {
     const css = getComputedStyle(el)
-    return [css.backgroundColor, css.color, css.translate, css.borderColor]
+    return [css.backgroundColor, css.color, css.translate, css.borderColor, css.borderRadius, css.height, css.font]
   })
-  const borderMoves = () => border.evaluate(async (canvas) => {
+  const borderMoves = (target = border) => target.evaluate(async (canvas) => {
     const shader = canvas.parentElement.paperShaderMount
     await new Promise(requestAnimationFrame)
     const frame = shader.getCurrentFrame()
@@ -113,8 +116,13 @@ try {
   await tab.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   assert.deepEqual(await tabStyle(), idle)
   assert.equal(await borderMoves(), true)
-  await page.mouse.move(680, 410)
+  assert.equal(await borderMoves(newBorder), false)
+  await newNode.hover()
+  assert.deepEqual(await tabStyle(newNode), idle)
   assert.equal(await borderMoves(), false)
+  assert.equal(await borderMoves(newBorder), true)
+  await page.mouse.move(680, 410)
+  assert.equal(await borderMoves(newBorder), false)
   for (const button of await page.locator(".brand button:visible").all()) {
     await button.hover({ position: { x: 6, y: 8 } })
     assert.equal(await button.evaluate((el) => getComputedStyle(el).translate), "none")

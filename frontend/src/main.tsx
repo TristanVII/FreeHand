@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react"
 import { PulsingBorder } from "@paper-design/shaders-react"
 import { createRoot } from "react-dom/client"
 import { get, set } from "idb-keyval"
@@ -35,7 +35,7 @@ const number = (n: number) => n.toLocaleString("en-US")
 const storageKey = "freehand-memory-v1"
 type Panel = "search" | "new" | "edit" | "view" | "delete" | "outline" | "path" | null
 const kinds = { group: Folder, note: FileText, image: Image }
-function MemoryTab({ onClick }: { onClick: () => void }) {
+function ActionButton({ children, ...props }: ComponentProps<"button">) {
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [animate, setAnimate] = useState(false)
@@ -47,21 +47,20 @@ function MemoryTab({ onClick }: { onClick: () => void }) {
     return () => motion.removeEventListener("change", update)
   }, [])
   return (
-    <div className="page-tab">
+    <div className="action-button">
       <button
-        aria-current="page"
-        onClick={onClick}
+        {...props}
         onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
         onPointerLeave={() => setHovered(false)}
         onFocus={(e) => setFocused(e.currentTarget.matches(":focus-visible"))}
         onBlur={() => setFocused(false)}
       >
-        Memory map
+        {children}
       </button>
       {animate && (
         <PulsingBorder
           aria-hidden="true"
-          className="page-border"
+          className="action-border"
           colors={["#bd8754", "#fffefa", "#e6af7d"]}
           colorBack="#00000000"
           scale={1}
@@ -74,7 +73,7 @@ function MemoryTab({ onClick }: { onClick: () => void }) {
           spots={3}
           spotSize={0.55}
           pulse={0.12}
-          speed={hovered || focused ? 0.9 : 0}
+          speed={!props.disabled && (hovered || focused) ? 0.9 : 0}
           minPixelRatio={4}
           maxPixelCount={32000}
         />
@@ -254,7 +253,7 @@ function App({ saved }: { saved: Edits }) {
     function magnet(e: PointerEvent) {
       if (e.buttons || e.pointerType === "touch") return
       const button = e.target instanceof Element && e.target.closest<HTMLButtonElement>("button:enabled")
-      if (!button || button.matches(".card, nav button")) return
+      if (!button || button.matches(".card, nav button, .action-button button")) return
       const rect = button.getBoundingClientRect()
       const x = (e.clientX - rect.left) / rect.width - 0.5
       const y = (e.clientY - rect.top) / rect.height - 0.5
@@ -321,7 +320,9 @@ function App({ saved }: { saved: Edits }) {
         }}
       />
       <nav className="pages" aria-label="Pages">
-        <MemoryTab onClick={() => navigate(root)} />
+        <ActionButton aria-current="page" onClick={() => navigate(root)}>
+          Memory map
+        </ActionButton>
       </nav>
       <header>
         <nav className="brand" aria-label="Breadcrumb">
@@ -370,19 +371,19 @@ function App({ saved }: { saved: Edits }) {
             <span>Search</span>
             <kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl "}K</kbd>
           </button>
-          <button aria-label="New node" className="primary" onClick={() => create()}>
+          <ActionButton aria-label="New node" onClick={() => create()}>
             <Plus />
             <span>New node</span>
-          </button>
+          </ActionButton>
         </div>
       </header>
       {!current.children.length && (
         <div className="empty">
           <p>{current === home ? "Your memory map is empty" : "No nodes in this group yet"}</p>
-          <button className="primary" onClick={() => create()}>
+          <ActionButton onClick={() => create()}>
             <Plus />
             Add a node
-          </button>
+          </ActionButton>
         </div>
       )}
       <footer>
@@ -551,10 +552,10 @@ function App({ saved }: { saved: Edits }) {
               {panel === "outline" && (
                 <div className="actions">
                   <small>{number(directory.count)} memories</small>
-                  <button className="primary" onClick={() => create(directory.id)}>
+                  <ActionButton onClick={() => create(directory.id)}>
                     <Plus />
                     New node
-                  </button>
+                  </ActionButton>
                 </div>
               )}
             </>
@@ -639,10 +640,10 @@ function App({ saved }: { saved: Edits }) {
               )}
               <div className="actions">
                 <small>Saved on this device</small>
-                <button disabled={busy} className="primary">
+                <ActionButton disabled={busy}>
                   <Check />
                   {panel === "new" ? "Create node" : "Save changes"}
-                </button>
+                </ActionButton>
               </div>
             </form>
           )}
@@ -674,15 +675,15 @@ function App({ saved }: { saved: Edits }) {
                   Edit
                 </button>
                 {group && (
-                  <button className="primary" onClick={() => create(subject.id)}>
+                  <ActionButton onClick={() => create(subject.id)}>
                     <Plus />
                     New node
-                  </button>
+                  </ActionButton>
                 )}
                 {!group && (
-                  <button className="primary" onClick={() => navigate(subject.parent, true, subject.id)}>
+                  <ActionButton onClick={() => navigate(subject.parent, true, subject.id)}>
                     Show on map
-                  </button>
+                  </ActionButton>
                 )}
               </div>
             </>

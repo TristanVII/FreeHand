@@ -93,7 +93,7 @@ button {
 button:disabled {
   opacity: 0.4;
 }
-button:where(:not(.pages button)):hover:enabled {
+button:where(:not(.action-button button)):hover:enabled {
   background: #fff9;
 }
 button:focus-visible,
@@ -172,21 +172,22 @@ footer > * {
   flex-direction: column;
   gap: 8px;
 }
-.page-tab {
+.action-button {
+  display: inline-flex;
   position: relative;
 }
-.page-border {
+.action-border {
   position: absolute;
   overflow: hidden;
   border-radius: 999px;
   inset: 0;
   pointer-events: none;
 }
-.pages button {
+.action-button button {
   height: 42px;
   padding: 0 20px;
   border-radius: 999px;
-  border: 1px solid transparent;
+  border: 1px solid var(--amber);
   background: #ffffff52;
   backdrop-filter: blur(12px);
   color: var(--ink);
@@ -194,10 +195,7 @@ footer > * {
   font-weight: 450;
   letter-spacing: -0.035em;
 }
-.pages button[aria-current="page"] {
-  border-color: var(--amber);
-}
-.page-tab:has([data-paper-shader]) button {
+.action-button:has([data-paper-shader]) button {
   border-color: #e6af7d55;
 }
 .up {
@@ -269,7 +267,6 @@ footer > * {
   box-shadow: 0 1px 4px #312e2810;
 }
 .find,
-.primary,
 .remove {
   height: 40px;
   border-radius: 7px;
@@ -289,15 +286,11 @@ footer > * {
   border-radius: 5px;
   padding: 2px 4px;
 }
-.primary,
 .remove {
   background: var(--graphite);
   color: white;
   box-shadow: var(--shadow);
   font-weight: 540;
-}
-.primary:hover:enabled {
-  background: var(--graphite-hover);
 }
 .marker,
 .card {
@@ -553,7 +546,7 @@ section {
   top: 17px;
   right: 17px;
 }
-dialog button:hover:enabled {
+dialog button:where(:not(.action-button button)):hover:enabled {
   background: #e8e2d97a;
 }
 h2 {
@@ -582,6 +575,7 @@ section p {
   user-select: text;
 }
 .actions {
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 22px;
   justify-content: flex-end;
@@ -755,7 +749,7 @@ aside button:hover:enabled {
     left: 14px;
     transform: none;
   }
-  .pages button {
+  .action-button button {
     height: 34px;
     padding: 0 15px;
     font-size: 13px;
@@ -782,7 +776,7 @@ aside button:hover:enabled {
   .logo b,
   .find span,
   .find kbd,
-  .tools .primary span,
+  .tools .action-button span,
   .segmented span {
     display: none;
   }
@@ -870,7 +864,7 @@ aside button:hover:enabled {
       box-shadow 180ms,
       color 180ms;
   }
-  button:enabled:where(:not(.card, nav button)):hover {
+  button:enabled:where(:not(.card, nav button, .action-button button)):hover {
     translate: var(--pull-x, 0px) var(--pull-y, -1px);
   }
   .marker:hover {
