@@ -75,6 +75,11 @@ try {
   await assertCenter()
   // With motion enabled, moving across a card must not pull it away from its map position.
   await page.emulateMedia({ reducedMotion: "no-preference" })
+  for (const button of await page.locator(".brand button").all()) {
+    await button.hover({ position: { x: 6, y: 8 } })
+    assert.equal(await button.evaluate((el) => getComputedStyle(el).translate), "none")
+    assert.equal(await button.evaluate((el) => el.style.getPropertyValue("--pull-x")), "")
+  }
   const preview = focused.locator(".memory")
   const rim = (el) => ["::before", "::after"].map((part) => getComputedStyle(el, part).animationName)
   assert.deepEqual(await preview.evaluate(rim), ["rim-pulse", "rim-orbit"])

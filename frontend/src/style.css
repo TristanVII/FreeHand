@@ -771,7 +771,7 @@ aside button:hover:enabled {
       box-shadow 180ms,
       color 180ms;
   }
-  button:enabled:where(:not(.card)):hover {
+  button:enabled:where(:not(.card, .brand button)):hover {
     translate: var(--pull-x, 0px) var(--pull-y, -1px);
   }
   .marker:hover {

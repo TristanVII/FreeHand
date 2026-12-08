@@ -206,7 +206,7 @@ function App({ saved }: { saved: Edits }) {
     function magnet(e: PointerEvent) {
       if (e.buttons || e.pointerType === "touch") return
       const button = e.target instanceof Element && e.target.closest<HTMLButtonElement>("button:enabled")
-      if (!button || button.classList.contains("card")) return
+      if (!button || button.matches(".card, .brand button")) return
       const rect = button.getBoundingClientRect()
       const x = (e.clientX - rect.left) / rect.width - 0.5
       const y = (e.clientY - rect.top) / rect.height - 0.5
