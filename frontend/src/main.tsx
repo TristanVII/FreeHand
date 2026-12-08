@@ -35,7 +35,9 @@ const number = (n: number) => n.toLocaleString("en-US")
 const storageKey = "freehand-memory-v1"
 type Panel = "search" | "new" | "edit" | "view" | "delete" | "outline" | "path" | null
 const kinds = { group: Folder, note: FileText, image: Image }
-function PageBorder() {
+function MemoryTab({ onClick }: { onClick: () => void }) {
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
   const [animate, setAnimate] = useState(false)
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: no-preference)")
@@ -44,27 +46,40 @@ function PageBorder() {
     motion.addEventListener("change", update)
     return () => motion.removeEventListener("change", update)
   }, [])
-  if (!animate) return null
   return (
-    <PulsingBorder
-      aria-hidden="true"
-      className="page-border"
-      colors={["#bd8754", "#fffefa", "#e6af7d"]}
-      colorBack="#00000000"
-      scale={1}
-      roundness={1}
-      thickness={0.045}
-      softness={0}
-      intensity={0.3}
-      bloom={0.025}
-      smoke={0}
-      spots={3}
-      spotSize={0.55}
-      pulse={0.12}
-      speed={0.24}
-      minPixelRatio={4}
-      maxPixelCount={32000}
-    />
+    <div className="page-tab">
+      <button
+        aria-current="page"
+        onClick={onClick}
+        onPointerEnter={(e) => setHovered(e.pointerType !== "touch")}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={(e) => setFocused(e.currentTarget.matches(":focus-visible"))}
+        onBlur={() => setFocused(false)}
+      >
+        Memory map
+      </button>
+      {animate && (
+        <PulsingBorder
+          aria-hidden="true"
+          className="page-border"
+          colors={["#bd8754", "#fffefa", "#e6af7d"]}
+          colorBack="#00000000"
+          scale={1}
+          roundness={1}
+          thickness={0.045}
+          softness={0}
+          intensity={0.3}
+          bloom={0.025}
+          smoke={0}
+          spots={3}
+          spotSize={0.55}
+          pulse={0.12}
+          speed={hovered || focused ? 0.9 : 0}
+          minPixelRatio={4}
+          maxPixelCount={32000}
+        />
+      )}
+    </div>
   )
 }
 
@@ -306,12 +321,7 @@ function App({ saved }: { saved: Edits }) {
         }}
       />
       <nav className="pages" aria-label="Pages">
-        <div className="page-tab">
-          <button aria-current="page" onClick={() => navigate(root)}>
-            Memory map
-          </button>
-          <PageBorder />
-        </div>
+        <MemoryTab onClick={() => navigate(root)} />
       </nav>
       <header>
         <nav className="brand" aria-label="Breadcrumb">

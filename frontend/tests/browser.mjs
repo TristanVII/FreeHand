@@ -100,10 +100,21 @@ try {
     const css = getComputedStyle(el)
     return [css.backgroundColor, css.color, css.translate, css.borderColor]
   })
+  const borderMoves = () => border.evaluate(async (canvas) => {
+    const shader = canvas.parentElement.paperShaderMount
+    await new Promise(requestAnimationFrame)
+    const frame = shader.getCurrentFrame()
+    await new Promise(requestAnimationFrame)
+    return shader.getCurrentFrame() !== frame
+  })
+  assert.equal(await borderMoves(), false)
   const idle = await tabStyle()
   await tab.hover()
   await tab.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   assert.deepEqual(await tabStyle(), idle)
+  assert.equal(await borderMoves(), true)
+  await page.mouse.move(680, 410)
+  assert.equal(await borderMoves(), false)
   for (const button of await page.locator(".brand button:visible").all()) {
     await button.hover({ position: { x: 6, y: 8 } })
     assert.equal(await button.evaluate((el) => getComputedStyle(el).translate), "none")

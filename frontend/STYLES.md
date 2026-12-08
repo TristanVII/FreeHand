@@ -48,7 +48,7 @@ Use a 1.55 line height for excerpts. Truncate long navigation labels before they
 
 - **Page navigation** uses text-only pills on the left. Keep labels visible. Use 42 px height, 20 px side
   padding and an 8 px gap. At 720 px and below, use 34 px height and place tabs below the header.
-  Mark the active button with `aria-current="page"`. Keep its appearance and position unchanged on hover.
+  Mark the active button with `aria-current="page"`. Keep the label, fill and position fixed on hover.
 - **Header** holds the wordmark, clickable page breadcrumbs and page-specific actions. Keep breadcrumbs
   stationary. On narrow screens, show the current location and an up button.
 - **Actions** use 36 px controls by default. Use a 40 px graphite button with a 7 px radius for the primary
@@ -62,7 +62,8 @@ Use a 1.55 line height for excerpts. Truncate long navigation labels before they
 ## Motion and checks
 
 Use one [Paper Pulsing Border](https://shaders.paper.design/pulsing-border) on the current page tab.
-Blend amber, bronze and ivory slowly. Keep the shader canvas inside the pill and outside the hit area.
+Animate the amber, bronze and ivory border on hover or visible keyboard focus. Pause it at rest.
+Keep the shader canvas inside the pill and outside the hit area.
 Use the static amber border for reduced motion. Keep the regular cursor and a visible 2 px keyboard focus ring.
 
 Keep map particles flat. Preserve cursor repulsion through zoom changes. Avoid per-node shaders and
