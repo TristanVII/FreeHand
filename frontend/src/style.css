@@ -32,9 +32,11 @@ canvas {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.115;
   pointer-events: none;
-  background-image: url("./noise.svg");
+  background:
+    linear-gradient(125deg, #ffffff40, #ffffff0a 29%, #ffffff47 46%, #ffffff08 62%, #ffffff26),
+    radial-gradient(ellipse 70% 48% at 78% 98%, #ffffff54, transparent),
+    url("./noise.svg");
 }
 .surface {
   touch-action: none;
