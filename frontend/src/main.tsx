@@ -1,5 +1,5 @@
-import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react"
-import { PulsingBorder } from "@paper-design/shaders-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { ActionButton, QuietButton } from "./Buttons.tsx"
 import { createRoot } from "react-dom/client"
 import { get, set } from "idb-keyval"
 import {
@@ -35,59 +35,6 @@ const number = (n: number) => n.toLocaleString("en-US")
 const storageKey = "freehand-memory-v1"
 type Panel = "search" | "new" | "edit" | "view" | "delete" | "outline" | "path" | null
 const kinds = { group: Folder, note: FileText, image: Image }
-function ActionButton({ children, onClick, ...props }: ComponentProps<"button">) {
-  const spin = useRef<Animation | null>(null)
-  const [animate, setAnimate] = useState(false)
-  useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)")
-    const update = () => setAnimate(motion.matches)
-    update()
-    motion.addEventListener("change", update)
-    return () => motion.removeEventListener("change", update)
-  }, [])
-  return (
-    <div className="action-button">
-      <button
-        {...props}
-        onClick={(event) => {
-          const border = event.currentTarget.nextElementSibling
-          if (border) {
-            spin.current?.cancel()
-            spin.current = border.animate(
-              [{ "--action-spin": "0deg" }, { "--action-spin": "360deg" }],
-              { duration: 1100, easing: "linear" },
-            )
-          }
-          onClick?.(event)
-        }}
-      >
-        {children}
-      </button>
-      {animate && (
-        <PulsingBorder
-          aria-hidden="true"
-          className="action-border"
-          colors={["#976438", "#e6af7d", "#bd8754"]}
-          colorBack="#00000000"
-          scale={1}
-          roundness={1}
-          thickness={0.045}
-          softness={0}
-          intensity={0.3}
-          bloom={0.025}
-          smoke={0}
-          spots={3}
-          spotSize={1}
-          pulse={0.12}
-          speed={0}
-          minPixelRatio={4}
-          maxPixelCount={32000}
-        />
-      )}
-    </div>
-  )
-}
-
 function Logo() {
   return (
     <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
@@ -332,23 +279,23 @@ function App({ saved }: { saved: Edits }) {
       </nav>
       <header>
         <nav className="brand" aria-label="Breadcrumb">
-          <button className="logo" aria-label="Home" onClick={() => navigate(root)}>
+          <QuietButton className="logo" aria-label="Home" onClick={() => navigate(root)}>
             <Logo />
             <b>Freehand</b>
-          </button>
+          </QuietButton>
           <span className="slash">/</span>
           {current !== home && (
-            <button className="up" title="Up one level" onClick={() => navigate(current.parent)}>
+            <QuietButton className="up" title="Up one level" onClick={() => navigate(current.parent)}>
               <ArrowLeft />
-            </button>
+            </QuietButton>
           )}
           {path.slice(0, -1).map((ancestor) => (
             <span className="ancestor" key={ancestor.id}>
-              <button onClick={() => navigate(ancestor.id)}>{ancestor.title}</button>
+              <QuietButton onClick={() => navigate(ancestor.id)}>{ancestor.title}</QuietButton>
               <ChevronRight aria-hidden="true" />
             </span>
           ))}
-          <button
+          <QuietButton
             aria-current="location"
             className="crumb"
             onClick={() => {
@@ -358,9 +305,9 @@ function App({ saved }: { saved: Edits }) {
           >
             <span>{current.title}</span>
             <ChevronDown size={15} />
-          </button>
+          </QuietButton>
           {current !== home && (
-            <button
+            <QuietButton
               aria-label="Group options"
               onClick={() => {
                 select(current.id)
@@ -368,15 +315,15 @@ function App({ saved }: { saved: Edits }) {
               }}
             >
               <Ellipsis />
-            </button>
+            </QuietButton>
           )}
         </nav>
         <div className="tools">
-          <button hidden={!controls} className="find glass" aria-label="Search" onClick={() => display("search")}>
+          <QuietButton hidden={!controls} className="find glass" aria-label="Search" onClick={() => display("search")}>
             <Search />
             <span>Search</span>
             <kbd>{navigator.platform.includes("Mac") ? "⌘" : "Ctrl "}K</kbd>
-          </button>
+          </QuietButton>
           <ActionButton aria-label="New node" onClick={() => create()}>
             <Plus />
             <span>New node</span>
@@ -393,8 +340,8 @@ function App({ saved }: { saved: Edits }) {
         </div>
       )}
       <footer>
-        <button
-          className="glass info"
+        <ActionButton
+          className="info"
           aria-label="Map controls"
           aria-expanded={controls}
           aria-keyshortcuts="i"
@@ -402,13 +349,13 @@ function App({ saved }: { saved: Edits }) {
           onClick={() => setControls(!controls)}
         >
           i
-        </button>
+        </ActionButton>
         <div hidden={!controls} className="glass segmented">
-          <button className="chosen" aria-label="Map" onClick={() => navigate(current.id)}>
+          <QuietButton className="chosen" aria-label="Map" onClick={() => navigate(current.id)}>
             <Network />
             <span>Map</span>
-          </button>
-          <button
+          </QuietButton>
+          <QuietButton
             aria-label="Outline"
             onClick={() => {
               expand(current.id)
@@ -417,7 +364,7 @@ function App({ saved }: { saved: Edits }) {
           >
             <ListTree />
             <span>Outline</span>
-          </button>
+          </QuietButton>
         </div>
         <div hidden={!controls} className="hints">
           <span>
@@ -436,33 +383,33 @@ function App({ saved }: { saved: Edits }) {
         <div hidden={!controls} className="glass zoom">
           {h.ids.length > 1 && (
             <>
-              <button aria-label="Back" disabled={!h.pos} onClick={() => step(-1)}>
+              <QuietButton aria-label="Back" disabled={!h.pos} onClick={() => step(-1)}>
                 <ArrowLeft />
-              </button>
-              <button aria-label="Forward" disabled={h.pos === h.ids.length - 1} onClick={() => step(1)}>
+              </QuietButton>
+              <QuietButton aria-label="Forward" disabled={h.pos === h.ids.length - 1} onClick={() => step(1)}>
                 <ArrowRight />
-              </button>
+              </QuietButton>
               <i />
             </>
           )}
-          <button aria-label="Zoom out" onClick={() => api.current?.(1 / 1.4)}>
+          <QuietButton aria-label="Zoom out" onClick={() => api.current?.(1 / 1.4)}>
             <Minus />
-          </button>
-          <button ref={percent} className="percentage" title="Reset zoom" onClick={() => navigate(root)}>
+          </QuietButton>
+          <QuietButton ref={percent} className="percentage" title="Reset zoom" onClick={() => navigate(root)}>
             100%
-          </button>
-          <button aria-label="Zoom in" onClick={() => api.current?.(1.4)}>
+          </QuietButton>
+          <QuietButton aria-label="Zoom in" onClick={() => api.current?.(1.4)}>
             <Plus />
-          </button>
+          </QuietButton>
           <i />
-          <button aria-label="Fit map" onClick={() => navigate(root)}>
+          <QuietButton aria-label="Fit map" onClick={() => navigate(root)}>
             <Scan />
-          </button>
+          </QuietButton>
         </div>
       </footer>
       {undo && (
         <aside>
-          Node deleted <button onClick={() => save(undo, current.id)}>Undo</button>
+          Node deleted <QuietButton onClick={() => save(undo, current.id)}>Undo</QuietButton>
         </aside>
       )}
       {message && !panel && <aside role="alert">{message}</aside>}
@@ -478,9 +425,9 @@ function App({ saved }: { saved: Edits }) {
         aria-label={panel ?? "Node"}
       >
         <section>
-          <button className="close" disabled={busy} aria-label="Close" onClick={() => display(null)}>
+          <QuietButton className="close" disabled={busy} aria-label="Close" onClick={() => display(null)}>
             <X />
-          </button>
+          </QuietButton>
           {(panel === "outline" || panel === "search" || panel === "path") && (
             <>
               {panel === "search" ? (
@@ -504,9 +451,9 @@ function App({ saved }: { saved: Edits }) {
                   ) : (
                     <>
                       {directory.parent && (
-                        <button aria-label="Parent group" onClick={() => expand(directory.parent)}>
+                        <QuietButton aria-label="Parent group" onClick={() => expand(directory.parent)}>
                           <ArrowLeft />
-                        </button>
+                        </QuietButton>
                       )}
                       {directory.title}
                     </>
@@ -519,7 +466,7 @@ function App({ saved }: { saved: Edits }) {
                 )}
                 {list.map((b) => (
                   <div className="row" key={b.id}>
-                    <button onClick={() => open(b)}>
+                    <QuietButton onClick={() => open(b)}>
                       <Icon node={b} />
                       <span>
                         {b.title}
@@ -533,10 +480,10 @@ function App({ saved }: { saved: Edits }) {
                         )}
                       </span>
                       {b.kind === "group" && <small>{number(b.count)}</small>}
-                    </button>
+                    </QuietButton>
                     {panel === "outline" && (
                       <>
-                        <button
+                        <QuietButton
                           aria-label={"Options for " + b.title}
                           onClick={() => {
                             select(b.id)
@@ -544,11 +491,11 @@ function App({ saved }: { saved: Edits }) {
                           }}
                         >
                           <Ellipsis />
-                        </button>
+                        </QuietButton>
                         {b.kind === "group" && (
-                          <button aria-label={"Expand " + b.title} onClick={() => expand(b.id)}>
+                          <QuietButton aria-label={"Expand " + b.title} onClick={() => expand(b.id)}>
                             <ChevronRight />
-                          </button>
+                          </QuietButton>
                         )}
                       </>
                     )}
@@ -579,7 +526,7 @@ function App({ saved }: { saved: Edits }) {
                   {(Object.keys(kinds) as Entry["kind"][]).map((k) => {
                     const Glyph = kinds[k]
                     return (
-                      <button
+                      <QuietButton
                         type="button"
                         key={k}
                         className={draft.kind === k ? "chosen" : ""}
@@ -590,7 +537,7 @@ function App({ saved }: { saved: Edits }) {
                       >
                         <Glyph />
                         {k}
-                      </button>
+                      </QuietButton>
                     )
                   })}
                 </div>
@@ -672,14 +619,14 @@ function App({ saved }: { saved: Edits }) {
                   : subject.body}
               </p>
               <div className="actions">
-                <button className="danger" onClick={() => display("delete")}>
+                <QuietButton className="danger" onClick={() => display("delete")}>
                   <Trash2 />
                   Delete
-                </button>
-                <button onClick={() => edit(subject)}>
+                </QuietButton>
+                <QuietButton onClick={() => edit(subject)}>
                   <Pencil />
                   Edit
-                </button>
+                </QuietButton>
                 {group && (
                   <ActionButton onClick={() => create(subject.id)}>
                     <Plus />
@@ -703,15 +650,15 @@ function App({ saved }: { saved: Edits }) {
                   : "This removes the memory from your map."}
               </p>
               <div className="actions">
-                <button onClick={() => display("view")}>Cancel</button>
-                <button
+                <QuietButton onClick={() => display("view")}>Cancel</QuietButton>
+                <QuietButton
                   className="remove"
                   disabled={busy}
                   onClick={() => save(removeTree(edits, subject), subject.parent, true)}
                 >
                   <Trash2 />
                   Delete node
-                </button>
+                </QuietButton>
               </div>
             </>
           )}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useLayoutEffect } from "react"
 import { BookOpen, Shapes, Lightbulb, Layers3, UserRound, Orbit, Folder, FileText, Image } from "lucide-react"
 import { type Branch, type Point, root } from "./model.ts"
 import { blend, cardLimit, curveCard, fit, project, uncurveCard, zoomAt, zoomLimit, type Camera } from "./camera.ts"
+import { QuietButton } from "./Buttons.tsx"
 import { particles } from "./particles.ts"
 
 const icons = [Orbit, Lightbulb, Shapes, Layers3, UserRound, BookOpen]
@@ -402,7 +403,7 @@ export function MapView(props: Props) {
       {markers.map(({ b }) => {
         const group = b.kind === "group"
         return (
-          <button
+          <QuietButton
             key={b.id}
             ref={(el) => {
               if (el) labels.current.set(b.id, el)
@@ -434,7 +435,7 @@ export function MapView(props: Props) {
                 {b.image ? <strong>{b.title}</strong> : <span className="excerpt">{b.body}</span>}
               </span>
             )}
-          </button>
+          </QuietButton>
         )
       })}
     </div>

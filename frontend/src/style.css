@@ -15,7 +15,6 @@
   --ink: #242424;
   --muted: #595754;
   --graphite: #272727;
-  --graphite-hover: #464542;
   --ivory: #fffefa;
   --sand: #ebdfcd;
   --dune: #e6d6bd;
@@ -144,17 +143,15 @@ footer {
 [hidden] {
   display: none !important;
 }
-.info {
+.action-button button.info {
   width: 36px;
-  border-radius: 50%;
+  height: 36px;
+  padding: 0;
   font: italic 600 20px Allo, sans-serif;
 }
-.info[aria-expanded="true"] {
+.action-button .info[aria-expanded="true"] {
   background: var(--graphite);
   color: white;
-}
-.info[aria-expanded="true"]:hover {
-  background: var(--graphite-hover);
 }
 .zoom {
   margin-left: auto;
